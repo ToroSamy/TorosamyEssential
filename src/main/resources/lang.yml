@@ -1,0 +1,154 @@
+reload-message: "&b[服务器娘]&a插件 &eTorosamyEssential &a重载成功喵~"
+self-error: "&b[服务器娘]&c您当前进行的操作禁止与自己交互"
+page-error: "&b[服务器娘]&c输入的页码有误"
+player-not-found: "&b[服务器娘]&c未查询到对应的玩家"
+teleport-request-not-found: "&b[服务器娘]&c没有找到对应的传送请求"
+home-not-found: "&b[服务器娘]&c未查询到对应的家名"
+warp-not-found: "&b[服务器娘]&c未查询到对应的传送点"
+load-userdatas-message: "&b[服务器娘]&a插件 &eTorosamyEssential &a成功加载 &e%amount% &a个玩家数据喵~"
+amount-error: "&b[服务器娘]&c您输入的数量有问题"
+world-not-found: "&b[服务器娘]&c未查找到对应的相应的世界"
+economy-system-name: "服务器娘"
+
+economy-min-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的积分最低为: &e%min%"
+economy-max-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的积分最大为: &e%max%"
+
+economy-set: "&b[服务器娘]&a设置玩家 &e%player_name% &a积分为: &e%now_amount%"
+economy-take: "&b[服务器娘]&a成功从玩家 &e%player_name% &a账户中扣除 &e%amount% &a积分。目前积分: &e%now_amount%"
+economy-been-take: "&b[服务器娘]&a管理员 &e%player_name% &a从您的账户中扣除了 &e%amount% &a积分。您目前积分: &e%now_amount%"
+
+economy-give: "&b[服务器娘]&a成功将 &e%amount% &a积分添加到玩家 &e%player_name% &a账户中。目前积分: &e%now_amount%"
+economy-been-give: "&b[服务器娘]&a成功收到管理员 &e%player_name% &a的 &e%amount% &a积分。您目前积分: &e%now_amount%"
+
+economy-pay: "&b[服务器娘]&a您成功支付 &e%amount% &a积分到玩家 &e%player_name% &a账户中。您目前积分: &e%now_amount%"
+economy-deficiency: "&b[服务器娘]&c您没有足够的积分"
+economy-receive: "&b[服务器娘]&a成功收到玩家 &e%player_name% &a的 &e%amount% &a积分。您目前积分: &e%now_amount%"
+
+economy-bank-not-support: "&b[服务器娘]&c插件 &eTorosamyEssential &c暂且不支持银行功能"
+economy-bal: "&b[服务器娘]&a玩家 &e%player_name% &a当前积分: &e%now_amount%"
+
+worth-not-set: "&b[服务器娘]&c该物品没有设置对应的系统收购价格"
+
+item-more-lost: "&b[服务器娘]&c玩家 &e%player_name%&c 背包已满. 剩余 &e%amount%&c 个&c%item%&c 物品丢失"
+item-more-drop: "&b[服务器娘]&c玩家 &e%player_name%&c 背包已满. 剩余 &e%amount%&c 个&c%item%&c 物品生成脚下"
+item-material-unknown: "&b[服务器娘]&c未找到 &e%item% &c对应的物品"
+give-player-item: "&b[服务器娘]&a将 &e%amount%&a 个 &e%item%&a 放入玩家 &e%player_name% &a的背包"
+clear-player-item: "&b[服务器娘]&a从玩家 &e%player_name%&a 的背包取走 &e%amount%&a 个 &e%item%&a 物品"
+clear-player-bag: "&b[服务器娘]&a从 &e%player_name%&a 的背包清除了 &e%amount%&a 个物品"
+
+balance-top-header:
+  - "&6----积分排行榜--第&c%now_page%&6页/共&c%total_page%&6页----"
+  - "&6更新日期: (%update_time%)"
+  - "&6全服积分总和: %total_money%"
+balance-top-footer:
+  - "&6输入&c/balancetop %next_page%&6来阅读下一页"
+balance-top-updating: "&b[服务器娘]&c排行榜数据正在加载中，请稍后再试。"
+
+burn-successful: "&b[服务器娘]&a您点燃了玩家 &e%s% &a秒"
+nuke-successful: "&b[服务器娘]&a核爆预警"
+suicide-successful: "&a玩家 &e%player_name% &a患上了玉玉症"
+repair-successful: "&b[服务器娘]&a成功修复 &e%amount% &a件物品, 共消耗: &e%cost% &a积分"
+trash-title: "&c&l▶ 垃圾处理箱 ◀"
+
+fly-set-enable: "&b[服务器娘]&a成功 &e开启 &a您的飞行"
+fly-set-disable: "&b[服务器娘]&a成功 &e关闭 &a您的飞行"
+fly-enable: "&b[服务器娘]&a成功 &e开启 &a玩家 &e%player_name% &a的飞行"
+fly-disable: "&b[服务器娘]&a成功 &e关闭 &a玩家 &e%player_name% &a的飞行"
+
+force-equip-successful: "&b[服务器娘]&a你成功地把手中的物品戴在了上去"
+force-equip-error: "&b[服务器娘]&c你手中没有物品可以戴上去"
+
+gamemode-set: "&b[服务器娘]&a成功将玩家 &e%player_name% &a的游戏模式设置为&e%mode%"
+
+warp-set-successful: "&b[服务器娘]&a成功设置传送点 &e%warp_name% &a为当前位置"
+warp-delete-successful: "&b[服务器娘]&a传送点 &e%warp_name% &a已被删除"
+warp-lookup-all-names: "&b[服务器娘]&a已加载的传送点: &e %holder%"
+warp-not-set-any: "&b[服务器娘]&c目前没有设置过任何一个传送点"
+
+spawn-not-set-any: "&b[服务器娘]&c目前没有设置过主城传送点"
+spawn-set-successful: "&b[服务器娘]&a成功设置当前位置为主城传送点"
+
+home-not-set-any: "&b[服务器娘]&c您还没有设置过任何一个位置作为家"
+home-set-max-limit: "&b[服务器娘]&c您不被允许设置更多的家"
+home-set-success: "&b[服务器娘]&a成功设置家 &e%home_name%&a 为当前位置"
+home-delete-success: "&b[服务器娘]&a家 &e%home_name%&a 已被成功删除"
+home-lookup-all-names: "&b[服务器娘]&a您当前拥有的家: &e %holder%"
+
+teleport-task-unsafe: "&b[服务器娘]&c传送失败! 传送地点不安全"
+
+
+auto-accept-teleport: "&b[服务器娘]&a成功开启自动同意其他玩家的传送请求"
+never-auto-accept-teleport: "&b[服务器娘]&a成功关闭自动同意其他玩家的传送请求"
+teleport-receiver-accept: "&b[服务器娘]&a成功同意来自玩家 &e%player_name% &a的传送请求"
+teleport-sender-accept: "&b[服务器娘]&a玩家 &e%player_name% &a同意了您的传送请求"
+teleport-receiver-deny: "&b[服务器娘]&a成功拒绝来自玩家 &e%player_name% &a的传送请求"
+teleport-sender-deny: "&b[服务器娘]&c玩家 &e%player_name% &c拒绝了您的传送请求"
+teleport-sender-expired: "&b[服务器娘]&a您向玩家 &e %player_name% &a发起的传送请求已过期"
+teleport-receiver-expired: "&b[服务器娘]&a玩家 &e %player_name% &a向您发起的传送请求已过期"
+teleport-sender-cancel: "&b[服务器娘]&a成功取消向玩家 &e %player_name% &a发起的请求"
+teleport-receiver-cancel: "&b[服务器娘]&a玩家 &e %player_name% &a向您发起的请求已取消"
+teleport-ignored: "&b[服务器娘]&c玩家 &e%player_name% &c已经被您屏蔽"
+teleport-cancel-ignored: "&b[服务器娘]&a已允许接收玩家 &e%player_name% &a的传送请求"
+teleport-been-ignored: "&b[服务器娘]&c您已被玩家 &e%player_name% &c屏蔽"
+teleport-silence: "&b[服务器娘]&a已设置断绝接收除管理员外的传送请求"
+teleport-never-silence: "&b[服务器娘]&a已允许接收除管理员外的传送请求"
+teleport-sender-silence: "&b[服务器娘]&a该玩家已设置不再接收外界的任何传送请求"
+teleport-self-silence: "&b[服务器娘]&a您已设置不再接收外界的任何传送请求"
+
+teleport-request-repeat: "&b[服务器娘]&c您和该玩家之间已经存在一个传送请求"
+teleport-sender-tpa-message: "&b[服务器娘]&a向玩家 &e%player_name% &a发起传送请求将于 &e%expired%&a 秒后自动取消"
+teleport-sender-tpa-cancel-message: "&b[服务器娘]&a输入 &e/tpacancel %player_name% &a取消请求"
+teleport-sender-tpa-cancel-hover: "&e点击取消传送请求"
+teleport-sender-tpa-cancel-command: "/tpacancel %player_name%"
+
+teleport-receiver-tpa-message: "&b[服务器娘]&a来自玩家 &e%player_name% &a的传送请求将于 &e%expired%&a 秒后自动取消"
+teleport-receiver-tpa-tpaccept-message: "&b[服务器娘]&a输入 &e/tpaccept &a接受请求"
+teleport-receiver-tpa-tpaccept-hover: "&e点击接受传送请求"
+teleport-receiver-tpa-tpaccept-command: "/tpaccept"
+teleport-receiver-tpa-tpdeny-message: "&b[服务器娘]&a输入 &e/tpdeny &a拒绝请求。"
+teleport-receiver-tpa-tpdeny-hover: "&e点击拒绝传送请求"
+teleport-receiver-tpa-tpdeny-command: "/tpdeny"
+
+
+
+teleport-sender-tpahere-message: "&b[服务器娘]&a成功向玩家 &e%player_name% &a发起传送请求。&e %expired% &a秒后自动取消"
+teleport-sender-tpahere-tpacancel-message: "&b[服务器娘]&a输入 &e/tpacancel %player_name% &a取消请求。"
+teleport-sender-tpahere-tpacancel-hover: "&e点击取消传送请求"
+teleport-sender-tpahere-tpacancel-command: "/tpacancel %player_name%"
+
+teleport-receiver-tpahere-message: "&b[服务器娘]&a玩家 &e%player_name% &a请求您传送到他的位置。&e %expired% &a秒后自动取消"
+teleport-receiver-tpahere-tpaccept-message: "&b[服务器娘]&a输入 &e/tpaccept &a接受请求。"
+teleport-receiver-tpahere-tpaccept-hover: "&e点击接受传送请求"
+teleport-receiver-tpahere-tpaccept-command: "/tpaccept"
+teleport-receiver-tpahere-tpdeny-message: "&b[服务器娘]&a输入 &e/tpdeny &a拒绝请求。"
+teleport-receiver-tpahere-tpdeny-hover: "&e点击拒绝传送请求"
+teleport-receiver-tpahere-tpdeny-command: "/tpdeny"
+
+#tes: "&b[服务器娘]&a听见你说"
+#never-tes: "&b[服务器娘]&a外战看滔博"
+last-login: "&b[服务器娘]&a上次登录: &e%time%&a"
+last-logout: "&b[服务器娘]&a上次退出: &e%time%&a"
+burn-her: "&b[服务器娘]&a玩家 &e%player_name%&a: \"烧死她.\""
+louis: "&b[服务器娘]&a玩家 &e%player_name%&a: \"Rien.\""
+tp-login: "&b[服务器娘]&a成功开启固定上线位置"
+never-tp-login: "&b[服务器娘]&a成功关闭固定上线位置"
+respawn-point: "&b[服务器娘]&a成功开启固定复活位置"
+never-respawn-point: "&b[服务器娘]&a成功关闭固定复活位置"
+mamba-out:
+  - "&aWhat can i say? Mamba out."
+  - "&a你将自己肘出了服务器."
+mamba-out-broadcast: "&b[服务器娘]&a玩家 &e%player_name%&a 将自己肘出了服务器."
+clean-drop-remain: "&b[服务器娘]&a服务器将于 &e%time%&a 秒后清理所有掉落物"
+clean-drop-finish: "&b[服务器娘]&a成功清理 &e%amount%&a 个掉落物"
+
+
+effect-give: "&b[服务器娘]&a成功将药水效果 &e%type%&a 给予玩家 &e%player_name%"
+effect-clear: "&b[服务器娘]&a成功将药水效果 &e%type%&a 从玩家 &e%player_name% &a身上清除"
+effect-not-found: "&b[服务器娘]&c未查找到对应的药水效果"
+
+enchantment-give: "&b[服务器娘]&a成功将附魔效果 &e%type%&a 给予玩家 &e%player_name%&a 的手上物品"
+enchantment-clear: "&b[服务器娘]&a成功将附魔效果 &e%type%&a 从玩家 &e%player_name% &a手上物品清除"
+enchantment-not-found: "&b[服务器娘]&c未查找到对应的附魔效果"
+
+weather-change: "&b[服务器娘]&a成功设置持续 &e%tick%&a 个游戏刻的天气"
+time-set: "&b[服务器娘]&a将游戏时间刻 &e%tick%&a 设置给 &e%world%&a 世界"

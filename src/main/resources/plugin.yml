@@ -1,0 +1,9 @@
+name: TorosamyEssential
+version: '1.0-SNAPSHOT'
+main: net.torosamy.torosamyEssential.TorosamyEssential
+api-version: '1.13'
+authors: [ Torosamy,yweiyang ]
+website: https://www.bitlie.net
+depend:
+  - TorosamyCore
+  - Vault
