@@ -13,7 +13,7 @@ public class MainConfig implements IConfigManage {
         public boolean enable;
         public boolean defaultEnable;
     }
-
+    
     public Economy economy = new Economy();
     public class Economy implements IConfigManage {
         public double minAmount;

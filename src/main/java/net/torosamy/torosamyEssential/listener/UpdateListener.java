@@ -2,6 +2,7 @@ package net.torosamy.torosamyEssential.listener;
 
 
 import net.torosamy.torosamyEssential.api.EssentialAPI;
+import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -16,6 +17,9 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.net.InetSocketAddress;
 
 public class UpdateListener implements Listener {
+    
+
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
@@ -41,7 +45,8 @@ public class UpdateListener implements Listener {
 
             player.hidePlayer(op);
         }
-        
+
+        HistoryOnline.updateHistoryOnline();
     }
     
     @EventHandler
@@ -52,8 +57,10 @@ public class UpdateListener implements Listener {
         userdata.updateLastLogoutTime();
  
         EssentialAPI.save(name);
+        HistoryOnline.updateHistoryOnline();
     }
     
+ 
     private void setLoginLocation(PlayerJoinEvent event, Userdata userdata) {
         Player player = event.getPlayer();
 

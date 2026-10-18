@@ -3,16 +3,14 @@ package net.torosamy.torosamyEssential;
 import net.milkbowl.vault.economy.Economy;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
-import net.torosamy.torosamyEssential.economy.TorosamyEconomy;
+import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import net.torosamy.torosamyEssential.scheduler.CleanDropsTask;
-import net.torosamy.torosamyEssential.scheduler.SpinTask;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.ListenerUtil;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
-import org.bukkit.scheduler.BukkitTask;
 
 public final class TorosamyEssential extends JavaPlugin {
     public static TorosamyEssential instance;

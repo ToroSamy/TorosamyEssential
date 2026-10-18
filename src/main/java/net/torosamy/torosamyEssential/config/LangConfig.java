@@ -73,6 +73,7 @@ public class LangConfig implements IConfigManage {
     public String economySet;
     public String loadUserdatasMessage;
     
+    public List<String> list;
     public String lastLogin;
     public String lastLogout;
     public String teleportTaskUnsafe;

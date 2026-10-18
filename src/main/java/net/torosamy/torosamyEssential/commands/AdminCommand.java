@@ -6,6 +6,7 @@ import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
+import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -15,6 +16,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
+import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.incendo.cloud.annotation.specifier.Greedy;
 import org.incendo.cloud.annotations.Argument;
@@ -25,6 +27,7 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -45,7 +48,7 @@ public class AdminCommand {
         CommandUtil.WORTH_COMMAND.load();
         EssentialAPI.load();
         
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.reloadMessage));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage));
     }
 
     @Command(value = "say <message>")
@@ -55,15 +58,16 @@ public class AdminCommand {
         List<String> say = ConfigUtil.mainConfig.say;
         Bukkit.getOnlinePlayers().forEach(it-> {
             say.forEach(line-> {
-                it.sendMessage(MessageUtil.format(it, line.replaceAll("%message%", message)));
+                it.sendMessage(MessageUtil.component(it, line.replaceAll("%message%", message)));
             });
         });
         
         say.forEach(it-> {
-            Bukkit.getConsoleSender().sendMessage(MessageUtil.format(it.replaceAll("%message%", message)));
+            Bukkit.getConsoleSender().sendMessage(MessageUtil.component(it.replaceAll("%message%", message)));
         });
     }
-    @Command(value = "clean drops")
+    
+    @Command(value = "clean-drops")
     @Permission("essentials.clean")
     @CommandDescription("手动清理一遍所有掉落物")
     public void clearItemsInChunk(CommandSender sender) {
@@ -86,15 +90,32 @@ public class AdminCommand {
         String lastLoginTime = MessageUtil.formatTimestamp(userdata.getLastLoginTime());
         String lastLogoutTime = MessageUtil.formatTimestamp(userdata.getLastLogoutTime());
     
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.lastLogin.replaceAll("%time%", lastLoginTime)));
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.lastLogout.replaceAll("%time%", lastLogoutTime)));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogin.replaceAll("%time%", lastLoginTime)));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogout.replaceAll("%time%", lastLogoutTime)));
+        
+        List<String> ip = userdata.getIp();
 
-        String join = String.join(", ", userdata.getIp());
-        sender.sendMessage(join);
+        sender.sendMessage(ip.size() + ": " + String.join(", ", ip));
     }
 
-    @Command(value = "search ip <ip>")
-    @Permission("essentials.search.ip")
+    
+    @Command(value = "list")
+    @Permission("essentials.list")
+    @CommandDescription("查看在线玩家名单")
+    public void list(CommandSender sender) {
+        List<String> names = Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+
+        for (String info : ConfigUtil.langConfig.list) {
+            sender.sendMessage(MessageUtil.component(info
+                    .replaceAll("%max%", String.valueOf(HistoryOnline.getMaxOnline()))
+                    .replaceAll("%now%", String.valueOf(names.size()))
+                    .replaceAll("%list%", String.join(", ", names))
+            ));
+        }
+    }
+
+    @Command(value = "seen-ip <ip>")
+    @Permission("essentials.seen")
     @CommandDescription("查询相同ip登录的玩家")
     public void searchIp(CommandSender sender, @Argument("ip") String ip) {
         List<Userdata> userdatas = EssentialAPI.getUserdatasByIp(ip);
@@ -118,12 +139,10 @@ public class AdminCommand {
         }
     }
 
-    @Command(value = "v", requiredSender = Player.class)
+    @Command(value = "v|invisible")
     @Permission("essentials.invisible")
     @CommandDescription("隐藏自身")
-    public void invisible(CommandSender sender) {
-        Player player = (Player) sender;
-        
+    public void invisible(Player player) {
         if (!EssentialAPI.getUserdata(player).toggleInvisible()) {
             player.removePotionEffect(INVISIBILITY);
             Bukkit.getOnlinePlayers().forEach(it->it.showPlayer(player));

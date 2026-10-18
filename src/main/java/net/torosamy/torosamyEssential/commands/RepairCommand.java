@@ -3,7 +3,7 @@ package net.torosamy.torosamyEssential.commands;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
-import net.torosamy.torosamyEssential.economy.TorosamyEconomy;
+import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;

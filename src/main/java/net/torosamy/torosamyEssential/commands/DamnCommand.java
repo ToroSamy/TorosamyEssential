@@ -2,7 +2,7 @@ package net.torosamy.torosamyEssential.commands;
 
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.torosamy.torosamyEssential.TorosamyEssential;
-import net.torosamy.torosamyEssential.economy.TorosamyEconomy;
+import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import org.bukkit.attribute.Attribute;
 import net.kyori.adventure.text.TextComponent;
 import net.torosamy.torosamyCore.utils.MessageUtil;
