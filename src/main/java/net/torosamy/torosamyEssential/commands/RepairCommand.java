@@ -19,19 +19,17 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class RepairCommand {
-    @Command(value = "repair", requiredSender = Player.class)
+    @Command(value = "repair")
     @Permission("essentials.repair")
     @CommandDescription("修复玩家手上物品")
-    public void repair(CommandSender sender) {
+    public void repair(Player sender) {
         repairHand(sender);
     }
 
-    @Command(value = "repair hand", requiredSender = Player.class)
+    @Command(value = "repair hand")
     @Permission("essentials.repair")
     @CommandDescription("修复玩家手上物品")
-    public void repairHand(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void repairHand(Player player) {
         PlayerInventory inventory = player.getInventory();
 
         ItemStack mainHandItem = inventory.getItemInMainHand();
@@ -74,12 +72,10 @@ public class RepairCommand {
         sendMessage(player, 1, costAmount);
     }
 
-    @Command(value = "repair all", requiredSender = Player.class)
+    @Command(value = "repair all")
     @Permission("essentials.repair")
     @CommandDescription("修复玩家全身物品")
-    public void repairAll(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void repairAll(Player player) {
         PlayerInventory inventory = player.getInventory();
         
         if (!ConfigUtil.mainConfig.repair.economy.enable ||

@@ -32,12 +32,10 @@ public class ArmorCommand {
             EquipmentSlot.FEET.name()
     );
 
-    @Command(value = "armor get <player>", requiredSender = Player.class)
+    @Command(value = "armor get <player>")
     @Permission("essentials.armor")
     @CommandDescription("夺取一名玩家的装备")
-    public void getArmor(CommandSender commandSender, @Argument("player") Player target) {
-        Player player = (Player) commandSender;
-        
+    public void getArmor(Player player, @Argument("player") Player target) {
 
         if (target == null || !target.isOnline()) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
@@ -81,14 +79,12 @@ public class ArmorCommand {
 
         player.openInventory(armorInventory);
     }
-    @Command(value = "armor open <player>", requiredSender = Player.class)
+    @Command(value = "armor open <player>")
     @Permission("essentials.armor")
     @CommandDescription("打开已保存的玩家装备栏")
-    public void openArmor(CommandSender commandSender, @Argument("player") Player target) {
-        Player player = (Player) commandSender;
-
+    public void openArmor(Player player, @Argument("player") Player target) {
         if (!playerArmors.containsKey(target.getName())) {
-            getArmor(commandSender, target);
+            getArmor(player, target);
             return;
         }
 
@@ -96,10 +92,10 @@ public class ArmorCommand {
         player.openInventory(inventory);
     }
 
-    @Command(value = "armor remove <player>", requiredSender = Player.class)
+    @Command(value = "armor remove <player>")
     @Permission("essentials.armor")
     @CommandDescription("删除已保存的玩家装备栏")
-    public void removeArmor(CommandSender commandSender, @Argument("player") String targetName) {
+    public void removeArmor(Player player, @Argument("player") String targetName) {
         playerArmors.remove(targetName);
     }
 

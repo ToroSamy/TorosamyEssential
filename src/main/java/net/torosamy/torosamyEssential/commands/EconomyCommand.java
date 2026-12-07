@@ -101,11 +101,11 @@ public class EconomyCommand {
         ));
     }
     
-    @Command(value = "bal", requiredSender = Player.class)
+    @Command(value = "bal")
     @Permission("essentials.economy.bal")
     @CommandDescription("查看自己的经济")
-    public void balEconomy(CommandSender sender) {
-        balEconomy(sender, sender.getName());
+    public void balEconomy(Player player) {
+        balEconomy(player, player.getName());
     }
 
     @Command(value = "bal <player>")
@@ -176,20 +176,20 @@ public class EconomyCommand {
     }
 
 
-    @Command(value = "pay <player> <amount>", requiredSender = Player.class)
+    @Command(value = "pay <player> <amount>")
     @Permission("essentials.economy.pay")
     @CommandDescription("支付玩家一定经济")
-    public void payEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
-        if (sender.getName().equals(playerName)) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.selfError));
+    public void payEconomy(Player player, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
+        if (player.getName().equals(playerName)) {
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.selfError));
             return;
         }
 
 
         TorosamyEconomy economy = TorosamyEssential.economy;
-        Player player = (Player) sender;
 
-        if (!economy.has(sender.getName(), amount)) {
+
+        if (!economy.has(player.getName(), amount)) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
             return;
         }

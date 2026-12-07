@@ -32,7 +32,7 @@ public class Userdata {
     private Location lastLocation = null;
     
     private Location logoutLocation = null;
-    
+
     private boolean invisible = false;
     
     private boolean autoAcceptTeleport = false;
@@ -147,14 +147,17 @@ public class Userdata {
     }
     
     public ConfigurationSection saveLastLocation(ConfigurationSection config) {
-        Location location = lastLocation != null ? lastLocation : logoutLocation;
-        
+        Location location = lastLocation != null ?
+                lastLocation :
+                Bukkit.getWorlds().getFirst().getSpawnLocation();
+
         config.set("last-location.x", location.getX());
         config.set("last-location.y", location.getY());
         config.set("last-location.z", location.getZ());
         config.set("last-location.yaw", location.getYaw());
         config.set("last-location.pitch", location.getPitch());
         config.set("last-location.world", location.getWorld().getName());
+
         return config;
     }
 

@@ -10,7 +10,6 @@ import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Effect;
 import org.bukkit.Material;
-import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
@@ -24,12 +23,10 @@ import java.util.HashMap;
 public class WorthCommand {
     private HashMap<Material, Double> itemsWorth = new HashMap<>();
 
-    @Command(value = "sell hand", requiredSender = Player.class)
+    @Command(value = "sell hand")
     @Permission("essentials.sell")
     @CommandDescription("出售手上物品")
-    public void sellHand(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void sellHand(Player player) {
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
         if (!TorosamyCoreAPI.isCustomItem(itemInHand)) {
@@ -52,17 +49,15 @@ public class WorthCommand {
         
         double worth = singleWorth * amount;
 
-        CommandUtil.ITEM_COMMAND.clearItem(sender, player, material.name(), amount);
-        CommandUtil.ECONOMY_COMMAND.giveEconomy(sender, player.getName(), worth, true, true);
+        CommandUtil.ITEM_COMMAND.clearItem(player, player, material.name(), amount);
+        CommandUtil.ECONOMY_COMMAND.giveEconomy(player, player.getName(), worth, true, true);
     }
 
 
-    @Command(value = "sell all", requiredSender = Player.class)
+    @Command(value = "sell all")
     @Permission("essentials.all")
     @CommandDescription("出售背包里所有手上对应物品")
-    public void sellBag(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void sellBag(Player player) {
         ItemStack itemInHand = player.getInventory().getItemInMainHand();
 
         if (!TorosamyCoreAPI.isCustomItem(itemInHand)) {
@@ -100,8 +95,8 @@ public class WorthCommand {
 
         double worth = itemsWorth.get(material) * amount;
         
-        CommandUtil.ITEM_COMMAND.clearItem(sender, player, material.name(), amount);
-        CommandUtil.ECONOMY_COMMAND.giveEconomy(sender, player.getName(), worth, true, true);
+        CommandUtil.ITEM_COMMAND.clearItem(player, player, material.name(), amount);
+        CommandUtil.ECONOMY_COMMAND.giveEconomy(player, player.getName(), worth, true, true);
     }
     
     public void load() {

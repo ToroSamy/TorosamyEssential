@@ -21,12 +21,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class HomeCommand {
-    @Command(value = "home", requiredSender = Player.class)
+    @Command(value = "home")
     @Permission("essentials.home")
     @CommandDescription("传送到默认的家")
-    public void home(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void home(Player player) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (!userdata.hasHome()) {
@@ -51,12 +49,10 @@ public class HomeCommand {
         );
     }
 
-    @Command(value = "delhome <home>", requiredSender = Player.class)
+    @Command(value = "delhome <home>")
     @Permission("essentials.delhome")
     @CommandDescription("删除指定家")
-    public void delHome(CommandSender sender, @Argument(value = "home", suggestions = "homes") String home) {
-        Player player = (Player) sender;
-
+    public void delHome(Player player, @Argument(value = "home", suggestions = "homes") String home) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (!userdata.hasHome(home)) {
@@ -68,12 +64,10 @@ public class HomeCommand {
         player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeDeleteSuccess.replaceAll("%home_name%", home)));
     }
 
-    @Command(value = "home <home>", requiredSender = Player.class)
+    @Command(value = "home <home>")
     @Permission("essentials.home")
     @CommandDescription("传送到指定的家")
-    public void home(CommandSender sender, @Argument(value = "home",suggestions = "homes") String home) {
-        Player player = (Player) sender;
-
+    public void home(Player player, @Argument(value = "home",suggestions = "homes") String home) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (!userdata.hasHome(home)) {
@@ -105,19 +99,17 @@ public class HomeCommand {
     }
     
 
-    @Command(value = "sethome", requiredSender = Player.class)
+    @Command(value = "sethome")
     @Permission("essentials.sethome")
     @CommandDescription("设置当前位置为默认的家")
-    public void setDefaultHome(CommandSender sender) {
-        setHome(sender, "home");
+    public void setDefaultHome(Player player) {
+        setHome(player, "home");
     }
     
-    @Command(value = "sethome <home>", requiredSender = Player.class)
+    @Command(value = "sethome <home>")
     @Permission("essentials.sethome")
     @CommandDescription("设置当前位置为指定的家")
-    public void setHome(CommandSender sender, @Argument("home") String home) {
-        Player player = (Player) sender;
-        
+    public void setHome(Player player, @Argument("home") String home) {
         if (!canContinueAddHome(player, home)) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeSetMaxLimit));
             return;

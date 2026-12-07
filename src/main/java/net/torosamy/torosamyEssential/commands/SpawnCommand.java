@@ -8,7 +8,6 @@ import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -23,12 +22,10 @@ public class SpawnCommand {
     
     private double PROTECTION_RADIUS_SQUARED = 0;
     
-    @Command(value = "setspawn", requiredSender = Player.class)
+    @Command(value = "setspawn")
     @Permission("essentials.setspawn")
     @CommandDescription("设置spawn")
-    public void setSpawn(CommandSender sender) {
-        Player player = (Player) sender;
-
+    public void setSpawn(Player player) {
         spawnLocation = player.getLocation();
 
         ConfigFile configFile = new ConfigFile(TorosamyEssential.instance, "teleport-data.yml");
@@ -49,16 +46,14 @@ public class SpawnCommand {
         }
     }
 
-    @Command(value = "spawn", requiredSender = Player.class)
+    @Command(value = "spawn")
     @Permission("essentials.spawn")
     @CommandDescription("传送到spawn")
-    public void spawn(CommandSender sender) {
+    public void spawn(Player player) {
         if (spawnLocation == null) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.spawnNotSetAny));
+            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.spawnNotSetAny));
             return;
         }
-        
-        Player player = (Player) sender;
 
         if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, spawnLocation)) {
             player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportTaskUnsafe));

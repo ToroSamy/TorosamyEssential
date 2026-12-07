@@ -13,22 +13,18 @@ import org.incendo.cloud.annotations.Permission;
 
 public class InventoryCommand {
 
-    @Command(value = "ec", requiredSender = Player.class)
+    @Command(value = "ec")
     @Permission("essentials.enderchest")
     @CommandDescription("打开玩家自己的末影箱")
-    public void openEnderChest(CommandSender commandSender) {
-        Player player = (Player) commandSender;
-
+    public void openEnderChest(Player player) {
         player.openInventory(player.getEnderChest());
     }
 
 
-    @Command(value = "ec <player>", requiredSender = Player.class)
+    @Command(value = "ec <player>")
     @Permission("essentials.enderchest.other")
     @CommandDescription("打开指定玩家的末影箱")
-    public void openOtherEnderChest(CommandSender commandSender, @Argument("player") Player target) {
-        Player sender = (Player) commandSender;
-
+    public void openOtherEnderChest(Player sender, @Argument("player") Player target) {
         if (target == null || !target.isOnline()) {
             sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
             return;
@@ -38,12 +34,10 @@ public class InventoryCommand {
     }
 
 
-    @Command(value = "inv <player>", requiredSender = Player.class)
+    @Command(value = "inv <player>")
     @Permission("essentials.inventory.other")
     @CommandDescription("打开并查看指定玩家的背包")
-    public void openOtherInventory(CommandSender commandSender, @Argument("player") Player target) {
-        Player sender = (Player) commandSender;
-
+    public void openOtherInventory(Player sender, @Argument("player") Player target) {
 
         if (target == null || !target.isOnline()) {
             sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
@@ -58,11 +52,10 @@ public class InventoryCommand {
         sender.openInventory(target.getInventory());
     }
     
-    @Command(value = "trash", requiredSender = Player.class)
+    @Command(value = "trash")
     @Permission("essentials.trash")
     @CommandDescription("打开一个临时的垃圾桶容器")
-    public void openTrash(CommandSender commandSender) {
-        Player player = (Player) commandSender;
+    public void openTrash(Player player) {
         
         Inventory trashInventory = Bukkit.createInventory(null, 54, MessageUtil.format(ConfigUtil.langConfig.trashTitle));
         
@@ -70,11 +63,11 @@ public class InventoryCommand {
     }
 
     
-    @Command(value = "wb", requiredSender = Player.class)
+    @Command(value = "wb")
     @Permission("essentials.workbench")
     @CommandDescription("为自己打开一个工作台")
-    public void openWorkbenchSelf(CommandSender commandSender) {
-        openWorkbench(commandSender, (Player) commandSender);
+    public void openWorkbenchSelf(Player player) {
+        openWorkbench(player, player);
     }
 
     @Command(value = "wb <player>")
@@ -89,11 +82,11 @@ public class InventoryCommand {
         target.openWorkbench(target.getLocation(), true);
     }
 
-    @Command(value = "anvil", requiredSender = Player.class)
+    @Command(value = "anvil")
     @Permission("essentials.anvil")
     @CommandDescription("为自己打开一个铁砧")
-    public void openAnvilhSelf(CommandSender commandSender) {
-        openAnvil(commandSender, (Player) commandSender);
+    public void openAnvilhSelf(Player player) {
+        openAnvil(player, player);
     }
 
     @Command(value = "anvil <player>")
@@ -108,12 +101,12 @@ public class InventoryCommand {
         target.openAnvil(target.getLocation(), true);
     }
 
-    @Command(value = "cartographytable", requiredSender = Player.class)
+    @Command(value = "cartographytable")
     @Permission("essentials.cartographytable")
     @CommandDescription("为自己打开一个制图台")
-    public void openCartographyTableSelf(CommandSender commandSender) {
+    public void openCartographyTableSelf(Player player) {
         // 调用带参数的方法，目标是自己
-        openCartographyTableOther(commandSender, (Player) commandSender);
+        openCartographyTableOther(player, player);
     }
 
     @Command(value = "cartographytable <player>")
@@ -128,11 +121,11 @@ public class InventoryCommand {
         target.openCartographyTable(target.getLocation(), true);
     }
 
-    @Command(value = "grindstone", requiredSender = Player.class)
+    @Command(value = "grindstone")
     @Permission("essentials.grindstone")
     @CommandDescription("为自己打开一个砂轮")
-    public void openGrindstoneSelf(CommandSender commandSender) {
-        openGrindstoneOther(commandSender, (Player) commandSender);
+    public void openGrindstoneSelf(Player player) {
+        openGrindstoneOther(player, player);
     }
 
     @Command(value = "grindstone <player>")
@@ -147,11 +140,11 @@ public class InventoryCommand {
         target.openGrindstone(target.getLocation(), true);
     }
 
-    @Command(value = "loom", requiredSender = Player.class)
+    @Command(value = "loom")
     @Permission("essentials.loom")
     @CommandDescription("为自己打开一个织布机")
-    public void openLoomSelf(CommandSender commandSender) {
-        openLoomOther(commandSender, (Player) commandSender);
+    public void openLoomSelf(Player player) {
+        openLoomOther(player, player);
     }
 
     @Command(value = "loom <player>")
@@ -166,11 +159,11 @@ public class InventoryCommand {
         target.openLoom(target.getLocation(), true);
     }
 
-    @Command(value = "smithingtable", requiredSender = Player.class)
+    @Command(value = "smithingtable")
     @Permission("essentials.smithingtable")
     @CommandDescription("为自己打开一个锻造台")
-    public void openSmithingTableSelf(CommandSender commandSender) {
-        openSmithingTableOther(commandSender, (Player) commandSender);
+    public void openSmithingTableSelf(Player player) {
+        openSmithingTableOther(player, player);
     }
 
     @Command(value = "smithingtable <player>")
@@ -185,11 +178,11 @@ public class InventoryCommand {
         target.openSmithingTable(target.getLocation(), true);
     }
 
-    @Command(value = "stonecutter", requiredSender = Player.class)
+    @Command(value = "stonecutter")
     @Permission("essentials.stonecutter")
     @CommandDescription("为自己打开一个切石机")
-    public void openStonecutterSelf(CommandSender commandSender) {
-        openStonecutterOther(commandSender, (Player) commandSender);
+    public void openStonecutterSelf(Player player) {
+        openStonecutterOther(player, player);
     }
 
     @Command(value = "stonecutter <player>")

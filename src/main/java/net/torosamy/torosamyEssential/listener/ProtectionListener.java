@@ -2,6 +2,7 @@ package net.torosamy.torosamyEssential.listener;
 
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import org.bukkit.Location;
+import org.bukkit.World;
 import org.bukkit.entity.Entity;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
@@ -21,8 +22,14 @@ public class ProtectionListener implements Listener {
         if (location == null) {
             return;
         }
-        
-        if (!victimPlayer.getWorld().getName().equals(location.getWorld().getName())) {
+
+        World world = location.getWorld();
+
+        if (world == null) {
+            return;
+        }
+
+        if (!victimPlayer.getWorld().getName().equals(world.getName())) {
             return;
         }
         

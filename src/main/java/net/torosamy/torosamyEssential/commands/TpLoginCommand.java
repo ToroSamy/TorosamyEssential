@@ -9,7 +9,6 @@ import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.World;
-import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
@@ -43,11 +42,10 @@ public class TpLoginCommand {
         return tpLoginLocation;
     }
     
-    @Command(value = "tplogin toggle", requiredSender = Player.class)
+    @Command(value = "tplogin toggle")
     @Permission("essentials.tplogin")
     @CommandDescription("切换固定上线位置")
-    public void toggleTpLogin(CommandSender sender) {
-        Player player = (Player) sender;
+    public void toggleTpLogin(Player player) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (userdata.toggleTpLogin()) {

@@ -32,12 +32,11 @@ public class PunishCommand {
     }
     
     
-    @Command(value = "lightning", requiredSender = Player.class)
+    @Command(value = "lightning")
     @Permission("essentials.lightning")
     @CommandDescription("在自己脚下召唤闪电")
-    public void strikeSelf(CommandSender commandSender) {
-        Player player = (Player) commandSender;
-        strikeOther(commandSender, player);
+    public void strikeSelf(Player player) {
+        strikeOther(player, player);
     }
     
     @Command(value = "lightning <player>")
@@ -53,12 +52,11 @@ public class PunishCommand {
     }
 
     
-    @Command(value = "nuke", requiredSender = Player.class)
+    @Command(value = "nuke")
     @Permission("essentials.nuke")
     @CommandDescription("在自己当前位置生成并引爆25个从天而降的TNT")
-    public void nukeSelf(CommandSender commandSender) {
-        Player player = (Player) commandSender;
-        nukeOther(commandSender, player);
+    public void nukeSelf(Player player) {
+        nukeOther(player, player);
     }
     @Command(value = "explosion <player> [power] [fire] [break] [particle]")
     @Permission("essentials.explosion")

@@ -100,12 +100,10 @@ public class DamnCommand {
         
         player.setHealth(0);
     }
-    @Command(value = "mamba", requiredSender = Player.class)
+    @Command(value = "mamba")
     @Permission("essentials.mamba")
     @CommandDescription("将自己肘出服务器")
-    public void mamba(CommandSender sender) {
-        Player player = (Player) sender;
-        
+    public void mamba(Player player) {
         TextComponent.Builder reasonBuilder = Component.text();
         for (int i = 0; i < ConfigUtil.langConfig.mambaOut.size(); i++) {
             reasonBuilder.append(
