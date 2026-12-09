@@ -54,8 +54,6 @@ public class BallCommand {
     }
     
     public void vector(Player player, double x, double y, double z) {
-        Vector currentVelocity = player.getVelocity();
-
         Vector newVelocity = new Vector(x, y, z);
         
         player.setVelocity(newVelocity);

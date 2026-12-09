@@ -20,6 +20,7 @@ public class LangConfig implements IConfigManage {
     public List<String> balanceTopHeader;
     public List<String> balanceTopFooter;
     public String balanceTopUpdating;
+    public String balanceTopEntry;
 
     public String economySystemName;
     public String economyMinLimit;
@@ -35,6 +36,7 @@ public class LangConfig implements IConfigManage {
     public String economyPay;
     public String economyDeficiency;
     public String economyReceive;
+    public String economyCost;
     
     
     public String homeNotSetAny;
@@ -48,6 +50,9 @@ public class LangConfig implements IConfigManage {
     public String nukeSuccessful;
     public String suicideSuccessful;
     public String repairSuccessful;
+    public String feedSuccess;
+    public String healSuccess;
+    public String addFeedSuccess;
     public String flySetEnable;
     public String flySetDisable;
     public String flyEnable;
@@ -61,6 +66,10 @@ public class LangConfig implements IConfigManage {
     public String spawnNotSetAny;
     public String spawnSetSuccessful;
     public String gamemodeSet;
+    public String gamemodeSurvival;
+    public String gamemodeCreative;
+    public String gamemodeAdventure;
+    public String gamemodeSpectator;
     public String itemMaterialUnknown;
     public String givePlayerItem;
     public String clearPlayerItem;
@@ -76,6 +85,8 @@ public class LangConfig implements IConfigManage {
     public List<String> list;
     public String lastLogin;
     public String lastLogout;
+    public String seenIp;
+    public String seenIpHeader;
     public String teleportTaskUnsafe;
     
     public String burnHer;

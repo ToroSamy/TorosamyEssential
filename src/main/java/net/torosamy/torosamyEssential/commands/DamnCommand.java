@@ -1,6 +1,7 @@
 package net.torosamy.torosamyEssential.commands;
 
 import net.milkbowl.vault.economy.EconomyResponse;
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import org.bukkit.attribute.Attribute;
@@ -52,7 +53,7 @@ public class DamnCommand {
         witch.setSilent(true);
         witch.getAttribute(Attribute.MOVEMENT_SPEED).setBaseValue(0.0);
         witch.setFireTicks(BURN_DURATION_TICKS);
-        player.sendMessage(MessageUtil.format(player, ConfigUtil.langConfig.burnHer));
+        player.sendMessage(MessageUtil.component(player, ConfigUtil.langConfig.burnHer));
     }
     
     @Command("louis")
@@ -68,7 +69,7 @@ public class DamnCommand {
 
 
             if (!economy.has(player.getName(), costAmount)) {
-                player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+                player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
                 return;
             }
 
@@ -118,7 +119,7 @@ public class DamnCommand {
         player.kick(reasonBuilder.build());
 
         Bukkit.getOnlinePlayers().forEach(it-> {
-            it.sendMessage(MessageUtil.format(player, ConfigUtil.langConfig.mambaOutBroadcast));
+            it.sendMessage(MessageUtil.component(player, ConfigUtil.langConfig.mambaOutBroadcast));
         });
     }
 
@@ -130,7 +131,7 @@ public class DamnCommand {
         float power = (float)ConfigUtil.mainConfig.suicideBombPower;
 
         String reason = MessageUtil.format(player, ConfigUtil.mainConfig.suicideBombReason.get(
-                EssentialAPI.RANDOM.nextInt(ConfigUtil.mainConfig.suicideBombReason.size())
+                TorosamyCoreAPI.RANDOM.nextInt(ConfigUtil.mainConfig.suicideBombReason.size())
         ));
         EssentialAPI.DeathMessage.put(player.getName(), reason);
         
@@ -148,10 +149,10 @@ public class DamnCommand {
 //    @CommandDescription("听见你说")
 //    public void tes(Player player) {
 //        if (EssentialAPI.getUserdata(player).toggleTes()) {
-//            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.tes));
+//            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tes));
 //            return;
 //        }
 //        
-//        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.neverTes));
+//        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.neverTes));
 //    }
 }

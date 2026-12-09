@@ -20,13 +20,13 @@ import java.util.Arrays;
 import java.util.List;
 
 public class EnchantmentCommand {
-    @Command(value = "enchant give <player> <type> [level] [message] [custom]")
+    @Command(value = "enchant give <player> <enchantment> [level] [message] [custom]")
     @Permission("essentials.enchant.give")
     @CommandDescription("给予玩家手上物品附魔效果")
     public void applyEnchantment(
         CommandSender sender, 
         @Argument("player") Player player, 
-        @Argument(value = "type", suggestions = "type") String type,
+        @Argument(value = "enchantment", suggestions = "enchantment") String enchantmentName,
         @Argument("level")@Default("1") Integer level,
         @Argument("message")@Default("true") Boolean message,
         @Argument("custom")@Default("false") Boolean custom) {
@@ -41,13 +41,7 @@ public class EnchantmentCommand {
             return;
         }
 
-        EntityEquipment equipment = player.getEquipment();
-        
-        if (equipment == null) {
-            return;
-        }
-
-        ItemStack item = equipment.getItemInMainHand();
+        ItemStack item = player.getEquipment().getItemInMainHand();
         
         if (item.getType() == Material.AIR) {
             return;
@@ -57,7 +51,7 @@ public class EnchantmentCommand {
             return;
         }
 
-        Enchantment enchantment = Enchantment.getByName(type);
+        Enchantment enchantment = Enchantment.getByName(enchantmentName);
         
         if (enchantment == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentNotFound));
@@ -76,34 +70,30 @@ public class EnchantmentCommand {
 
         if (message) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentGive
-                    .replaceAll("%player_name%", player.getName())
-                    .replaceAll("%type%", type)
+                    .replace("%player_name%", player.getName())
+                    .replace("%type%", enchantmentName)
             ));
         }
     }
 
-    @Command(value = "enchant clear <player> [type] [message] [custom]")
+    @Command(value = "enchant clear <player> [enchantment] [message] [custom]")
     @Permission("essentials.enchant.clear")
     @CommandDescription("清除玩家手上物品附魔效果")
     public void clearEnchantment(
             CommandSender sender,
             @Argument("player") Player player,
-            @Argument(value = "type", suggestions = "type")@Default("all") String type,
+            @Argument(value = "enchantment", suggestions = "enchantment")@Default("all") String enchantmentName,
             @Argument("message")@Default("true") Boolean message,
             @Argument("custom")@Default("false") Boolean custom) {
 
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
-        EntityEquipment equipment = player.getEquipment();
 
-        if (equipment == null) {
-            return;
-        }
 
-        ItemStack item = equipment.getItemInMainHand();
+        ItemStack item = player.getEquipment().getItemInMainHand();
 
         if (item.getType() == Material.AIR) {
             return;
@@ -118,13 +108,13 @@ public class EnchantmentCommand {
             return;
         }
         
-        if ("all".equals(type)) {
+        if ("all".equals(enchantmentName)) {
             meta.removeEnchantments();
             
             if (message) {
                 sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentClear
-                        .replaceAll("%player_name%", player.getName())
-                        .replaceAll("%type%", type)
+                        .replace("%player_name%", player.getName())
+                        .replace("%type%", enchantmentName)
                 ));
             }
             
@@ -133,7 +123,7 @@ public class EnchantmentCommand {
             return;
         }
 
-        Enchantment enchantment = Enchantment.getByName(type);
+        Enchantment enchantment = Enchantment.getByName(enchantmentName);
 
         if (enchantment == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentNotFound));
@@ -151,13 +141,13 @@ public class EnchantmentCommand {
 
         if (message) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentClear
-                    .replaceAll("%player_name%", player.getName())
-                    .replaceAll("%type%", type)
+                    .replace("%player_name%", player.getName())
+                    .replace("%type%", enchantmentName)
             ));
         }
     }
 
-    @Suggestions("type")
+    @Suggestions("enchantment")
     public List<String> type(CommandContext<CommandSender> context, CommandInput input) {
         List<String> result = new ArrayList<>();
         

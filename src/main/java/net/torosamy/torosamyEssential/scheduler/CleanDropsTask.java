@@ -20,7 +20,7 @@ public class CleanDropsTask extends BukkitRunnable {
             
             if (gap == ConfigUtil.mainConfig.cleanDropsRemindSeconds) {
                 Component component = MessageUtil.component(
-                        ConfigUtil.langConfig.cleanDropRemain.replaceAll("%time%", String.valueOf(gap))
+                        ConfigUtil.langConfig.cleanDropRemain.replace("%time%", String.valueOf(gap))
                 );
                 Bukkit.getOnlinePlayers().forEach(it-> it.sendMessage(component));
             }
@@ -31,7 +31,7 @@ public class CleanDropsTask extends BukkitRunnable {
         int cleanedAmount = EssentialAPI.cleanDrops();
         
         Component component = MessageUtil.component(
-                ConfigUtil.langConfig.cleanDropFinish.replaceAll("%amount%", String.valueOf(cleanedAmount))
+                ConfigUtil.langConfig.cleanDropFinish.replace("%amount%", String.valueOf(cleanedAmount))
         );
         Bukkit.getOnlinePlayers().forEach(it-> it.sendMessage(component));
         count = 0;

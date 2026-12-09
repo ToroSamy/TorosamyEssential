@@ -7,17 +7,11 @@ import net.md_5.bungee.api.chat.hover.content.Text;
 import net.torosamy.torosamyCore.request.BaseRequest;
 import net.torosamy.torosamyCore.teleport.TeleportTask;
 import net.torosamy.torosamyCore.utils.MessageUtil;
-import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
-import org.bukkit.scheduler.BukkitTask;
-
-import java.util.HashMap;
-import java.util.Map;
 
 public class TeleportRequest extends BaseRequest {
     private final boolean tpHere;
@@ -36,14 +30,14 @@ public class TeleportRequest extends BaseRequest {
     @Override
     public void onSend() {
         if (tpHere) {
-            sender.sendMessage(MessageUtil.format(receiver, replaceExpired(ConfigUtil.langConfig.teleportSenderTpahereMessage)));
+            sender.sendMessage(MessageUtil.component(receiver, replaceExpired(ConfigUtil.langConfig.teleportSenderTpahereMessage)));
             sender.sendMessage(getComponent(
                     MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpahereTpacancelMessage),
                     MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpahereTpacancelHover),
                     MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpahereTpacancelCommand)
             ));
             
-            receiver.sendMessage(MessageUtil.format(sender, replaceExpired(ConfigUtil.langConfig.teleportReceiverTpahereMessage)));
+            receiver.sendMessage(MessageUtil.component(sender, replaceExpired(ConfigUtil.langConfig.teleportReceiverTpahereMessage)));
             receiver.sendMessage(getComponent(
                     MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverTpahereTpacceptMessage),
                     MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverTpahereTpacceptHover),
@@ -57,14 +51,14 @@ public class TeleportRequest extends BaseRequest {
             return;
         }
         
-        sender.sendMessage(MessageUtil.format(receiver, replaceExpired(ConfigUtil.langConfig.teleportSenderTpaMessage)));
+        sender.sendMessage(MessageUtil.component(receiver, replaceExpired(ConfigUtil.langConfig.teleportSenderTpaMessage)));
         sender.sendMessage(getComponent(
                 MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpaCancelMessage),
                 MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpaCancelHover),
                 MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderTpaCancelCommand)
         ));
 
-        receiver.sendMessage(MessageUtil.format(sender, replaceExpired(ConfigUtil.langConfig.teleportReceiverTpaMessage)));
+        receiver.sendMessage(MessageUtil.component(sender, replaceExpired(ConfigUtil.langConfig.teleportReceiverTpaMessage)));
         receiver.sendMessage(getComponent(
                 MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverTpaTpacceptMessage),
                 MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverTpaTpacceptHover),
@@ -80,24 +74,24 @@ public class TeleportRequest extends BaseRequest {
     @Override
     public void onAccept() {
         if (!sender.isOnline()) {
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         if (EssentialAPI.getUserdata(receiver).isIgnoredTeleport(sender.getName())) {
-            receiver.sendMessage(MessageUtil.format(sender, ConfigUtil.langConfig.teleportIgnored));
+            receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportIgnored));
             return;
         }
 
         Userdata userdata = EssentialAPI.getUserdata(sender);
 
         if (userdata.isTeleportRequestSilence()) {
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportSenderSilence));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
             return;
         }
 
         if (userdata.isIgnoredTeleport(receiver.getName())) {
-            receiver.sendMessage(MessageUtil.format(sender, ConfigUtil.langConfig.teleportBeenIgnored));
+            receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportBeenIgnored));
             return;
         }
         
@@ -105,55 +99,65 @@ public class TeleportRequest extends BaseRequest {
         Location location = tpHere ? sender.getLocation() : receiver.getLocation();
 
         if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, beenTeleported, location)) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportTaskUnsafe));
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportTaskUnsafe));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
             return;
         }
         
-        sender.sendMessage(MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderAccept));
-        receiver.sendMessage(MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverAccept));
+        sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportSenderAccept));
+        receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportReceiverAccept));
     }
 
     @Override
     public void onAutoCancel() {
         if (sender.isOnline()) {
-            sender.sendMessage(MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderExpired));
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportSenderExpired));
         }
 
         if (receiver.isOnline()) {
-            receiver.sendMessage(MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverExpired));
+            receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportReceiverExpired));
         }
     }
 
     @Override
     public void onManualCancel() {
         if (sender.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportSenderCancel.replaceAll("%player_name%", receiver.getName())));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderCancel.replace("%player_name%", receiver.getName())));
         }
         
         if (receiver.isOnline()) {
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportReceiverCancel.replaceAll("%player_name%", sender.getName())));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportReceiverCancel.replace("%player_name%", sender.getName())));
         }
     }
 
     @Override
     public void onDeny() {
         if (!sender.isOnline()) {
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         if (EssentialAPI.getUserdata(sender).isTeleportRequestSilence()) {
-            receiver.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportSenderSilence));
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
             return;
         }
 
-        sender.sendMessage(MessageUtil.format(receiver, ConfigUtil.langConfig.teleportSenderDeny));
-        receiver.sendMessage(MessageUtil.format(sender, ConfigUtil.langConfig.teleportReceiverDeny));
+        sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportSenderDeny));
+        receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportReceiverDeny));
     }
-    
+
+    @Override
+    public void onSendFailedByRepeat() {
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestRepeat));
+    }
+
+    @Override
+    public void onSendFailedByReceiverSent() {
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestRepeat));
+    }
+
     private String replaceExpired(String message) {
-        return message.replaceAll("%expired%", ConfigUtil.mainConfig.teleportRequest.validDuration.toString());
+        return message.replace("%expired%", ConfigUtil.mainConfig.teleportRequest.validDuration.toString());
     }
 
     private TextComponent getComponent(String message, String hoverMessage, String command) {

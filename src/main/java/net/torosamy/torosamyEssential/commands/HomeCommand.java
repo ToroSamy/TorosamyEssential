@@ -1,5 +1,6 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.torosamy.torosamyCore.config.Config;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
@@ -17,7 +18,6 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
-import java.util.ArrayList;
 import java.util.List;
 
 public class HomeCommand {
@@ -28,14 +28,14 @@ public class HomeCommand {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (!userdata.hasHome()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeNotSetAny));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotSetAny));
             return;
         }
         
         Location home = userdata.getDefaultHome();
 
         if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, home)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportTaskUnsafe));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
         }
     }
 
@@ -43,10 +43,14 @@ public class HomeCommand {
     @Permission("essentials.delhome")
     @CommandDescription("删除默认的家")
     public void delDefaultHome(Player sender) {
-        delHome(
-            sender, 
-            EssentialAPI.getUserdata(sender).getDefaultHomeName()
-        );
+        String homeName = EssentialAPI.getUserdata(sender).getDefaultHomeName();
+
+        if (homeName == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotFound));
+            return;
+        }
+
+        delHome(sender, homeName);
     }
 
     @Command(value = "delhome <home>")
@@ -55,13 +59,13 @@ public class HomeCommand {
     public void delHome(Player player, @Argument(value = "home", suggestions = "homes") String home) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
-        if (!userdata.hasHome(home)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeNotFound));
+        if (home == null || !userdata.hasHome(home)) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotFound));
             return;
         }
         
         userdata.removeHome(home);
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeDeleteSuccess.replaceAll("%home_name%", home)));
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeDeleteSuccess.replace("%home_name%", home)));
     }
 
     @Command(value = "home <home>")
@@ -71,14 +75,14 @@ public class HomeCommand {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (!userdata.hasHome(home)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeNotFound));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotFound));
             return;
         }
 
         Location location = userdata.getHome(home);
 
         if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, location)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.teleportTaskUnsafe));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
         }
     }
 
@@ -87,15 +91,15 @@ public class HomeCommand {
     @CommandDescription("查看当前拥有的家")
     public void homes(Player sender) {
         if (!EssentialAPI.getUserdata(sender).hasHome()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeNotSetAny));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotSetAny));
             return;
         }
         
         List<String> homeNames = EssentialAPI.getUserdata(sender).getHomeNames();
         
-        String message = ConfigUtil.langConfig.homeLookupAllNames.replaceAll("%holder%", String.join(", ", homeNames));
+        String message = ConfigUtil.langConfig.homeLookupAllNames.replace("%holder%", String.join(", ", homeNames));
     
-        sender.sendMessage(MessageUtil.format(message));
+        sender.sendMessage(MessageUtil.component(message));
     }
     
 
@@ -109,16 +113,30 @@ public class HomeCommand {
     @Command(value = "sethome <home>")
     @Permission("essentials.sethome")
     @CommandDescription("设置当前位置为指定的家")
-    public void setHome(Player player, @Argument("home") String home) {
-        if (!canContinueAddHome(player, home)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeSetMaxLimit));
+    public void setHome(Player player, @Argument("home") String homeName) {
+        if (homeName.contains(".")) {
+            //TODO 加消息
+//            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.));
             return;
         }
 
-        Location location = player.getLocation();
         Userdata userdata = EssentialAPI.getUserdata(player);
-        userdata.updateHome(home, location);
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.homeSetSuccess.replaceAll("%home_name%", home)));
+
+        Location home = userdata.getHome(homeName);
+
+        if (home != null) {
+            userdata.updateHome(homeName, player.getLocation());
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", homeName)));
+            return;
+        }
+
+        if (!canContinueAddHome(player, homeName)) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetMaxLimit));
+            return;
+        }
+
+        userdata.updateHome(homeName, player.getLocation());
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", homeName)));
     }
     
     public boolean canContinueAddHome(Player player, String homeName) {
@@ -133,7 +151,7 @@ public class HomeCommand {
         int maxHomeAmount = ConfigUtil.mainConfig.home.defaultAmount;
 
         for (int i = ConfigUtil.mainConfig.home.maxAmount; i > 0; i--) {
-            String permission = ConfigUtil.mainConfig.home.amountPermission.replaceAll("<amount>", String.valueOf(i));
+            String permission = ConfigUtil.mainConfig.home.amountPermission.replace("<amount>", String.valueOf(i));
             if (!player.hasPermission(permission)) {
                 continue;
             }

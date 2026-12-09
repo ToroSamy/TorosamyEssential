@@ -1,7 +1,7 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
-import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Location;
 import org.bukkit.Material;
@@ -9,7 +9,6 @@ import org.bukkit.block.CreatureSpawner;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
 import org.bukkit.inventory.EntityEquipment;
-import org.bukkit.inventory.ItemFlag;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.util.Vector;
@@ -18,6 +17,7 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -39,7 +39,7 @@ public class ItemCommand {
 
     public void clearBag(CommandSender sender, Player player) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -53,12 +53,12 @@ public class ItemCommand {
         player.getInventory().clear();
 
         String message = ConfigUtil.langConfig.clearPlayerBag
-                .replaceAll("%player_name%", player.getName())
-                .replaceAll("%amount%", String.valueOf(size));
+                .replace("%player_name%", player.getName())
+                .replace("%amount%", String.valueOf(size));
 
-        sender.sendMessage(MessageUtil.format(message));
+        sender.sendMessage(MessageUtil.component(message));
         if (!player.getName().equals(sender.getName())) {
-            player.sendMessage(MessageUtil.format(message));
+            player.sendMessage(MessageUtil.component(message));
         }
     }
     @Command(value = "clear <player> <item> <amount>")
@@ -66,40 +66,39 @@ public class ItemCommand {
     @CommandDescription("取走玩家原版物品")
     public void clearItem(CommandSender sender, @Argument("player") Player player, @Argument(value = "item",suggestions = "material") String itemName, @Argument("amount") Integer amount) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         Material material = Material.getMaterial(itemName.toUpperCase());
         if (material == null) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.itemMaterialUnknown.replaceAll("%item%", itemName)));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.itemMaterialUnknown.replace("%item%", itemName)));
             return;
         }
 
-        ItemStack itemToRemove = new ItemStack(material, amount);
-
-        Map<Integer, ItemStack> remainingItems = player.getInventory().removeItem(itemToRemove);
-
-        int amountRemoved = !remainingItems.isEmpty() ?
-                amount - remainingItems.get(0).getAmount() :
-                amount;
+        List<String> scripts = List.of("[item] [take] " + itemName.toUpperCase() + " " + amount);
+        if (!TorosamyCoreAPI.runScripts(player, scripts)) {
+            // TODO 加提示信息
+            return;
+        }
 
         String message = ConfigUtil.langConfig.clearPlayerItem
-                .replaceAll("%player_name%", player.getName())
-                .replaceAll("%amount%", String.valueOf(amountRemoved))
-                .replaceAll("%item%", material.name());
+                .replace("%player_name%", player.getName())
+                .replace("%amount%", String.valueOf(amount))
+                .replace("%item%", material.name());
 
-        sender.sendMessage(MessageUtil.format(message));
+        sender.sendMessage(MessageUtil.component(message));
         if (!player.getName().equals(sender.getName())) {
-            player.sendMessage(MessageUtil.format(message));
+            player.sendMessage(MessageUtil.component(message));
         }
     }
-    @Command(value = "hdrop <player> [amount]")
-    @Permission("essentials.hdrop")
+
+    @Command(value = "hand drop <player> [amount]")
+    @Permission("essentials.hand.drop")
     @CommandDescription("丢弃玩家指定数量手中物品")
     public void dropItem(CommandSender sender, @Argument("player") Player player, @Argument("amount")@Default("-1") Integer amount) {
         if (player == null || !player.isOnline()) {
@@ -107,20 +106,18 @@ public class ItemCommand {
             return;
         }
 
-        EntityEquipment equipment = player.getEquipment();
-
-        if (equipment == null) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+        if (amount <= 0) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
 
-        ItemStack handItem = equipment.getItemInMainHand();
+        ItemStack handItem =  player.getEquipment().getItemInMainHand();
         
         if (handItem.getType() == Material.AIR) {
             return;
         }
         
-        int dropAmount = (amount == -1 || amount > handItem.getAmount()) ? handItem.getAmount() : amount;
+        int dropAmount = amount > handItem.getAmount() ? handItem.getAmount() : amount;
         
         ItemStack droppedStack = handItem.clone();
         droppedStack.setAmount(dropAmount);
@@ -143,8 +140,8 @@ public class ItemCommand {
         player.getInventory().setItemInMainHand(null);
     }
     
-    @Command(value = "hclear <player> [amount]")
-    @Permission("essentials.hclear")
+    @Command(value = "hand clear <player> [amount]")
+    @Permission("essentials.hand.clear")
     @CommandDescription("消耗玩家指定数量手中物品")
     public void clearItemOther(CommandSender sender, @Argument("player") Player player, @Argument("amount")@Default("0") Integer amount) {
         clearItem(sender, player, amount);
@@ -152,23 +149,18 @@ public class ItemCommand {
     
     private void clearItem(CommandSender sender, Player player, Integer amount) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
-            return;
-        }
-        
-        EntityEquipment equipment = player.getEquipment();
-        if (equipment == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
-        ItemStack item = equipment.getItemInMainHand();
+        ItemStack item = player.getEquipment().getItemInMainHand();
         
         if (item.getType() == Material.AIR) {
             return;
         }
 
         if (item.getAmount() < amount) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         
@@ -179,25 +171,22 @@ public class ItemCommand {
         
         item.setAmount(item.getAmount() - amount);
     }
-    @Command(value = "hgive <amount> <player> [message]")
-    @Permission("essentials.hgive")
+
+    @Command(value = "hand give <amount> <player> [message]")
+    @Permission("essentials.hand.give")
     @CommandDescription("给玩家指定数量的手上物品")
     public void giveItemOther(CommandSender sender, @Argument("player")Player player, @Argument("amount")Integer amount, @Argument("message")@Default("true") Boolean message) {
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
 
-        EntityEquipment equipment = player.getEquipment();
-        if (equipment == null) {
-            return;
-        }
+        ItemStack needToClone = player.getEquipment().getItemInMainHand();
 
-        Material material = equipment.getItemInMainHand().getType();
-        if (material == Material.AIR) {
+        if (needToClone.getType() == Material.AIR) {
             return;
         }
-        ItemStack itemStack = equipment.getItemInMainHand().clone();
+        ItemStack itemStack = needToClone.clone();
 
         itemStack.setAmount(amount);
 
@@ -205,7 +194,7 @@ public class ItemCommand {
     }
     
     @Command(value = "spawn-drops <item> <player> [amount]")
-    @Permission("essentials.spawm-drops")
+    @Permission("essentials.spawn-drops")
     @CommandDescription("在玩家地上生成指定物品")
     public void giveItemSelf(CommandSender sender, @Argument(value = "item",suggestions = "material")String item, @Argument("player")Player player, @Argument("amount")@Default("1") Integer amount) {
         if (amount < 1) {
@@ -231,21 +220,31 @@ public class ItemCommand {
     @CommandDescription("给予玩家指定刷怪笼")
     public void giveSpawner(CommandSender sender, @Argument("player") Player player, @Argument(value = "entity",suggestions = "entity") String typeName, @Argument("amount")@Default("1") Integer amount, @Argument("message")@Default("true") Boolean message) {
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         
         ItemStack itemStack = new ItemStack(Material.SPAWNER, amount);
 
         if (itemStack.getItemMeta() == null || !(itemStack.getItemMeta() instanceof BlockStateMeta blockStateMeta)) {
+            //TODO lang.yml加消息
             return;
         }
 
         if (!(blockStateMeta.getBlockState() instanceof CreatureSpawner spawner)) {
+            //TODO lang.yml加消息
             return;
         }
 
-        spawner.setSpawnedType(EntityType.valueOf(typeName));
+        EntityType type = EntityType.valueOf(typeName.toLowerCase());
+
+        if (!type.isSpawnable()) {
+            //TODO lang.yml加消息
+            return;
+        }
+
+        spawner.setSpawnedType(type);
+
         blockStateMeta.setBlockState(spawner);
         itemStack.setItemMeta(blockStateMeta);
         
@@ -257,12 +256,12 @@ public class ItemCommand {
     public void giveItem(CommandSender sender, @Argument("player") Player player, @Argument(value = "item", suggestions = "material") String itemName, @Argument("amount")@Default("1") Integer amount, @Argument("message")@Default("true") Boolean message) {
         Material material = Material.getMaterial(itemName.toUpperCase());
         if (material == null) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.itemMaterialUnknown.replaceAll("%item%", itemName)));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.itemMaterialUnknown.replace("%item%", itemName)));
             return;
         }
 
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         
@@ -274,7 +273,7 @@ public class ItemCommand {
     
     private void giveItem(CommandSender sender, Player player, ItemStack itemToGive, boolean successMessage) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -299,9 +298,9 @@ public class ItemCommand {
             }
 
 
-            moreItemMessage = MessageUtil.format(player, moreItemMessage.replaceAll("%player_name%", player.getName())
-                    .replaceAll("%item%", itemToGive.getType().name())
-                    .replaceAll("%amount%", String.valueOf(leftoverStack.getAmount())));
+            moreItemMessage = MessageUtil.format(player, moreItemMessage.replace("%player_name%", player.getName())
+                    .replace("%item%", itemToGive.getType().name())
+                    .replace("%amount%", String.valueOf(leftoverStack.getAmount())));
 
             sender.sendMessage(moreItemMessage);
 
@@ -311,13 +310,13 @@ public class ItemCommand {
         }
 
         String message = ConfigUtil.langConfig.givePlayerItem
-                .replaceAll("%player_name%", player.getName())
-                .replaceAll("%amount%", String.valueOf(amountGiven))
-                .replaceAll("%item%", itemToGive.getType().name());
+                .replace("%player_name%", player.getName())
+                .replace("%amount%", String.valueOf(amountGiven))
+                .replace("%item%", itemToGive.getType().name());
 
-        sender.sendMessage(MessageUtil.format(message));
+        sender.sendMessage(MessageUtil.component(message));
         if (!player.getName().equals(sender.getName()) && successMessage) {
-            player.sendMessage(MessageUtil.format(message));
+            player.sendMessage(MessageUtil.component(message));
         }
     }
 
@@ -332,7 +331,7 @@ public class ItemCommand {
     @Suggestions("entity")
     public List<String> suggestEntity(CommandContext<CommandSender> context, CommandInput input) {
         return Arrays.stream(EntityType.values())
-                .filter(EntityType::isAlive)
+                .filter(EntityType::isSpawnable)
                 .map(type -> type.name().toLowerCase())
                 .collect(Collectors.toList());
     }

@@ -60,7 +60,7 @@ public class TorosamyEconomy extends AbstractEconomy {
     public String currencyNameSingular() {
         return ConfigUtil.mainConfig.economy.currencySymbol;
     }
-    
+
     @SuppressWarnings("deprecation")
     @Override
     public boolean hasAccount(String playerName) {
@@ -69,14 +69,6 @@ public class TorosamyEconomy extends AbstractEconomy {
         }
         
         return EssentialAPI.hasUserdata(playerName);
-        
-        // TODO check NPC?
-//        if (EssentialAPI.hasUserdata(playerName)) {
-//            return true;
-//        }
-//        String safeString = Pattern.compile("[^a-z0-9]").matcher(playerName.toLowerCase(Locale.ENGLISH)).replaceAll("_");
-//        
-//        return EssentialAPI.hasUserdata("NPC: " + safeString);
     }
 
     @Override
@@ -248,11 +240,11 @@ public class TorosamyEconomy extends AbstractEconomy {
         TorosamyEconomy economy = TorosamyEssential.economy;
 
         return MessageUtil.format(text
-                .replaceAll("%player_name%",ConfigUtil.langConfig.economySystemName)
-                .replaceAll("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replaceAll("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replaceAll("%amount%",economy.format(amount))
-                .replaceAll("%now_amount%",economy.format(nowAmount))
+                .replace("%player_name%",ConfigUtil.langConfig.economySystemName)
+                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
+                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
+                .replace("%amount%",economy.format(amount))
+                .replace("%now_amount%",economy.format(nowAmount))
         );
     }
     public static String getMessage(String text, String playerName, double amount) {
@@ -262,11 +254,11 @@ public class TorosamyEconomy extends AbstractEconomy {
         TorosamyEconomy economy = TorosamyEssential.economy;
 
         return MessageUtil.format(text
-                .replaceAll("%player_name%",playerName)
-                .replaceAll("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replaceAll("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replaceAll("%amount%",economy.format(amount))
-                .replaceAll("%now_amount%",economy.format(economy.getBalance(playerName)))
+                .replace("%player_name%",playerName)
+                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
+                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
+                .replace("%amount%",economy.format(amount))
+                .replace("%now_amount%",economy.format(economy.getBalance(playerName)))
         );
     }
 
@@ -274,11 +266,11 @@ public class TorosamyEconomy extends AbstractEconomy {
         TorosamyEconomy economy = TorosamyEssential.economy;
 
         return MessageUtil.format(text
-                .replaceAll("%player_name%",player.getName())
-                .replaceAll("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replaceAll("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replaceAll("%amount%",economy.format(amount))
-                .replaceAll("%now_amount%",economy.format(economy.getBalance(player.getName())))
+                .replace("%player_name%",player.getName())
+                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
+                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
+                .replace("%amount%",economy.format(amount))
+                .replace("%now_amount%",economy.format(economy.getBalance(player.getName())))
         );
     }
 }

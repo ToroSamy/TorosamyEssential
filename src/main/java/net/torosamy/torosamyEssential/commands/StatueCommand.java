@@ -31,7 +31,7 @@ public class StatueCommand {
 
 
         if (!economy.has(player.getName(), costAmount)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
 
@@ -50,7 +50,7 @@ public class StatueCommand {
     @Permission("essentials.feed")
     @CommandDescription("为自己恢复饥饿度")
     public void feedSelf(Player commandSender) {
-        feedOther(commandSender, commandSender, 20, 5);
+        feedOther(commandSender, commandSender, 20, 20);
     }
 
 
@@ -59,12 +59,17 @@ public class StatueCommand {
     @CommandDescription("为玩家增加饥饿度")
     public void addFoodLevel(CommandSender commandSender, @Argument("player") Player target, @Argument("food")@Default("20") Integer food, @Argument("saturation")@Default("20") Integer saturation) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
         addFoodLevel(target, food);
         addSaturation(target, saturation);
+
+        sendMessage(commandSender, target, ConfigUtil.langConfig.addFeedSuccess
+                .replace("%player_name%", target.getName())
+                .replace("%food%", String.valueOf(food))
+                .replace("%saturation%", String.valueOf(saturation)));
     }
     
     private void addFoodLevel(Player player, int value) {
@@ -72,7 +77,7 @@ public class StatueCommand {
             return;
         }
         
-        int result = player.getFoodLevel() + value;
+        int result = player.getSaturatedRegenRate() + value;
 
         if (result > 20) {
             player.setFoodLevel(20);
@@ -102,7 +107,7 @@ public class StatueCommand {
     @CommandDescription("为玩家恢复饥饿度")
     public void feedOther(CommandSender commandSender, @Argument("player") Player target, @Argument("food")@Default("20") Integer food, @Argument("saturation")@Default("20") Integer saturation) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -114,6 +119,10 @@ public class StatueCommand {
             target.setFoodLevel(food);
             target.setSaturation(saturation);
 
+            sendMessage(commandSender, target, ConfigUtil.langConfig.feedSuccess
+                    .replace("%player_name%", target.getName())
+                    .replace("%food%", String.valueOf(food))
+                    .replace("%saturation%", String.valueOf(saturation)));
             return;
         }
         TorosamyEconomy economy = TorosamyEssential.economy;
@@ -123,7 +132,7 @@ public class StatueCommand {
 
 
         if (!economy.has(commandSender.getName(), costAmount)) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
 
@@ -134,8 +143,17 @@ public class StatueCommand {
         }
 
         target.setFoodLevel(20);
-        target.setSaturation(5.0f);
+        target.setSaturation(20.0f);
 
+        sendMessage(commandSender, target, ConfigUtil.langConfig.feedSuccess
+                .replace("%player_name%", target.getName())
+                .replace("%food%", "20")
+                .replace("%saturation%", "20"));
+        commandSender.sendMessage(TorosamyEconomy.getMessage(
+                ConfigUtil.langConfig.economyCost.replace("%cost%", economy.format(costAmount)),
+                commandSender.getName(),
+                costAmount
+        ));
     }
     
     @Command(value = "heal")
@@ -150,7 +168,7 @@ public class StatueCommand {
     @CommandDescription("为玩家恢复生命值、饥饿度并清除药水效果")
     public void healOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -161,12 +179,14 @@ public class StatueCommand {
             target.setHealth(target.getMaxHealth());
             target.setFireTicks(0);
             target.setFoodLevel(20);
-            target.setSaturation(5.0f);
+            target.setSaturation(20.0f);
 
             for (PotionEffect effect : target.getActivePotionEffects()) {
                 target.removePotionEffect(effect.getType());
             }
 
+            sendMessage(commandSender, target, ConfigUtil.langConfig.healSuccess
+                    .replace("%player_name%", target.getName()));
             return;
         }
         TorosamyEconomy economy = TorosamyEssential.economy;
@@ -176,7 +196,7 @@ public class StatueCommand {
 
 
         if (!economy.has(commandSender.getName(), costAmount)) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
 
@@ -190,10 +210,25 @@ public class StatueCommand {
         target.setHealth(target.getMaxHealth());
         target.setFireTicks(0);
         target.setFoodLevel(20);
-        target.setSaturation(5.0f);       
+        target.setSaturation(20.0f);       
         
         for (PotionEffect effect : target.getActivePotionEffects()) {
             target.removePotionEffect(effect.getType());
+        }
+
+        sendMessage(commandSender, target, ConfigUtil.langConfig.healSuccess
+                .replace("%player_name%", target.getName()));
+        commandSender.sendMessage(TorosamyEconomy.getMessage(
+                ConfigUtil.langConfig.economyCost.replace("%cost%", economy.format(costAmount)),
+                commandSender.getName(),
+                costAmount
+        ));
+    }
+
+    private void sendMessage(CommandSender sender, Player target, String message) {
+        sender.sendMessage(MessageUtil.format(message));
+        if (!sender.getName().equals(target.getName())) {
+            target.sendMessage(MessageUtil.format(message));
         }
     }
 
@@ -210,7 +245,7 @@ public class StatueCommand {
     @CommandDescription("切换目标玩家的飞行模式")
     public void flyOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -229,7 +264,7 @@ public class StatueCommand {
     @CommandDescription("开启玩家的飞行模式")
     public void flyOn(CommandSender commandSender, @Argument("player") Player target, @Argument("message")@Default("true") Boolean message) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -240,9 +275,9 @@ public class StatueCommand {
         }
         
         if (!commandSender.getName().equals(target.getName())) {
-            commandSender.sendMessage(MessageUtil.format(target, ConfigUtil.langConfig.flyEnable));
+            commandSender.sendMessage(MessageUtil.component(target, ConfigUtil.langConfig.flyEnable));
         }
-        target.sendMessage(MessageUtil.format(ConfigUtil.langConfig.flySetEnable));
+        target.sendMessage(MessageUtil.component(ConfigUtil.langConfig.flySetEnable));
     }
 
     @Command(value = "fly <player> off [message]")
@@ -250,7 +285,7 @@ public class StatueCommand {
     @CommandDescription("关闭玩家的飞行模式")
     public void flyOff(CommandSender commandSender, @Argument("player") Player target, @Argument("message")@Default("true") Boolean message) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -262,9 +297,9 @@ public class StatueCommand {
         }
         
         if (!commandSender.getName().equals(target.getName())) {
-            commandSender.sendMessage(MessageUtil.format(target, ConfigUtil.langConfig.flyDisable));
+            commandSender.sendMessage(MessageUtil.component(target, ConfigUtil.langConfig.flyDisable));
         }
         
-        target.sendMessage(MessageUtil.format(ConfigUtil.langConfig.flySetDisable));
+        target.sendMessage(MessageUtil.component(ConfigUtil.langConfig.flySetDisable));
     }
 }

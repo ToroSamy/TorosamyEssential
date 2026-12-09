@@ -1,7 +1,5 @@
 package net.torosamy.torosamyEssential.commands;
 
-import io.papermc.paper.datacomponent.DataComponentHolder;
-import io.papermc.paper.datacomponent.DataComponentType;
 import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
@@ -10,13 +8,9 @@ import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.apiguardian.api.API;
 import org.bukkit.*;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.ItemStack;
-import org.bukkit.inventory.meta.ItemMeta;
-import org.bukkit.plugin.Plugin;
 import org.bukkit.potion.PotionEffect;
 import org.incendo.cloud.annotation.specifier.Greedy;
 import org.incendo.cloud.annotations.Argument;
@@ -27,7 +21,6 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
-import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -42,9 +35,6 @@ public class AdminCommand {
 
         TorosamyEssential.economy.reloadConfig();
         CommandUtil.WARP_COMMAND.load();
-        CommandUtil.SPAWN_COMMAND.load();
-        CommandUtil.TP_LOGIN_COMMAND.load();
-        CommandUtil.FIXED_RESPAWN_COMMAND.load();
         CommandUtil.WORTH_COMMAND.load();
         EssentialAPI.load();
         
@@ -58,12 +48,12 @@ public class AdminCommand {
         List<String> say = ConfigUtil.mainConfig.say;
         Bukkit.getOnlinePlayers().forEach(it-> {
             say.forEach(line-> {
-                it.sendMessage(MessageUtil.component(it, line.replaceAll("%message%", message)));
+                it.sendMessage(MessageUtil.component(it, line.replace("%message%", message)));
             });
         });
         
         say.forEach(it-> {
-            Bukkit.getConsoleSender().sendMessage(MessageUtil.component(it.replaceAll("%message%", message)));
+            Bukkit.getConsoleSender().sendMessage(MessageUtil.component(it.replace("%message%", message)));
         });
     }
     
@@ -74,7 +64,7 @@ public class AdminCommand {
         int amount = EssentialAPI.cleanDrops();
         
         Component component = MessageUtil.component(
-                ConfigUtil.langConfig.cleanDropFinish.replaceAll("%amount%", String.valueOf(amount))
+                ConfigUtil.langConfig.cleanDropFinish.replace("%amount%", String.valueOf(amount))
         );
         
         sender.sendMessage(component);
@@ -85,17 +75,26 @@ public class AdminCommand {
     @Permission("essentials.seen")
     @CommandDescription("查看玩家信息")
     public void seen(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName) {
+        if (!EssentialAPI.hasUserdata(playerName)) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            return;
+        }
+
         Userdata userdata = EssentialAPI.getUserdata(playerName);
 
         String lastLoginTime = MessageUtil.formatTimestamp(userdata.getLastLoginTime());
         String lastLogoutTime = MessageUtil.formatTimestamp(userdata.getLastLogoutTime());
     
-        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogin.replaceAll("%time%", lastLoginTime)));
-        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogout.replaceAll("%time%", lastLogoutTime)));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogin.replace("%time%", lastLoginTime)));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogout.replace("%time%", lastLogoutTime)));
         
         List<String> ip = userdata.getIp();
+        String holder = ip.isEmpty() ? "-" : String.join(", ", ip);
 
-        sender.sendMessage(ip.size() + ": " + String.join(", ", ip));
+        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.seenIp
+                .replace("%player_name%", userdata.getPlayerName())
+                .replace("%amount%", String.valueOf(ip.size()))
+                .replace("%holder%", holder)));
     }
 
     
@@ -107,9 +106,9 @@ public class AdminCommand {
 
         for (String info : ConfigUtil.langConfig.list) {
             sender.sendMessage(MessageUtil.component(info
-                    .replaceAll("%max%", String.valueOf(HistoryOnline.getMaxOnline()))
-                    .replaceAll("%now%", String.valueOf(names.size()))
-                    .replaceAll("%list%", String.join(", ", names))
+                    .replace("%max%", String.valueOf(HistoryOnline.getMaxOnline()))
+                    .replace("%now%", String.valueOf(names.size()))
+                    .replace("%list%", String.join(", ", names))
             ));
         }
     }
@@ -119,8 +118,16 @@ public class AdminCommand {
     @CommandDescription("查询相同ip登录的玩家")
     public void searchIp(CommandSender sender, @Argument("ip") String ip) {
         List<Userdata> userdatas = EssentialAPI.getUserdatasByIp(ip);
-        
-        userdatas.forEach(it->sender.sendMessage(it.getPlayerName()));
+
+        if (userdatas.isEmpty()) {
+            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            return;
+        }
+
+        List<String> names = userdatas.stream().map(Userdata::getPlayerName).toList();
+
+        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.seenIpHeader
+                .replace("%holder%", String.join(", ", names))));
     }
     
     
@@ -162,20 +169,6 @@ public class AdminCommand {
         Bukkit.getOnlinePlayers().forEach(it->it.hidePlayer(player));
     }
 
-    @Suggestions("online_players")
-    public List<String> suggestOnlinePlayers(CommandContext<CommandSender> context, CommandInput input) {
-        List<String> suggestions = new ArrayList<>();
-        String currentInput = input.remainingInput();
-
-        for (Player player : context.sender().getServer().getOnlinePlayers()) {
-            String playerName = player.getName();
-            if (currentInput.isEmpty() || playerName.toLowerCase().startsWith(currentInput.toLowerCase())) {
-                suggestions.add(playerName);
-            }
-        }
-
-        return suggestions;
-    }
     @Suggestions("userdata")
     public List<String> suggestUserdata() {
         return EssentialAPI.getUserdataNames();

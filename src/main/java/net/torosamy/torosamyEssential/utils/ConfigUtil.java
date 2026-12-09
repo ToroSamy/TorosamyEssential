@@ -1,6 +1,5 @@
 package net.torosamy.torosamyEssential.utils;
 
-import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.config.Config;
 import net.torosamy.torosamyCore.config.ConfigFile;
 import net.torosamy.torosamyEssential.TorosamyEssential;

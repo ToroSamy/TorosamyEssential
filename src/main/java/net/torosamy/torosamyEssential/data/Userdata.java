@@ -1,14 +1,14 @@
 package net.torosamy.torosamyEssential.data;
 
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
+import net.torosamy.torosamyCore.config.ConfigFile;
 import net.torosamy.torosamyEssential.TorosamyEssential;
-import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.Nullable;
 
 import java.math.BigDecimal;
 import java.math.MathContext;
@@ -18,19 +18,22 @@ public class Userdata {
     public static final MathContext MATH_CONTEXT = MathContext.DECIMAL128;
     
     private BigDecimal money = TorosamyEssential.economy.getMinAmount();
-    
-    private String playerName = null;
+
     //homeName, location
     private final Map<String, Location> homes = new HashMap<>();
     
     private final List<String> teleportIgnoreList = new ArrayList<>();
     
     private final Set<String> ip = new LinkedHashSet<>();
-    
+
+    private final String playerName;
+
     private boolean teleportRequestSilence = false;
 
+    @Nullable
     private Location lastLocation = null;
-    
+
+    @Nullable
     private Location logoutLocation = null;
 
     private boolean invisible = false;
@@ -40,6 +43,8 @@ public class Userdata {
     private boolean tpLogin = true;
     
     private boolean respawnPoint = true;
+
+    private boolean persistent = false;
     
     private Long lastLoginTime = System.currentTimeMillis();
     
@@ -51,8 +56,84 @@ public class Userdata {
         this.playerName = playerName;
     }
     
-    public Userdata(ConfigurationSection config) {
-        this.setUserdata(config);
+    public Userdata(ConfigurationSection config, String playerName) {
+        this.playerName = playerName;
+        this.persistent = true;
+        this.money = BigDecimal.valueOf(config.getDouble("money", ConfigUtil.mainConfig.economy.minAmount));
+        teleportIgnoreList.addAll(config.getStringList("teleport-ignored"));
+        teleportRequestSilence = config.getBoolean("teleport-silence", false);
+        lastLocation = TorosamyCoreAPI.getLocation(config.getConfigurationSection("last-location"));
+        logoutLocation = TorosamyCoreAPI.getLocation(config.getConfigurationSection("logout-location"));
+        invisible = config.getBoolean("invisible", false);
+        autoAcceptTeleport = config.getBoolean("auto-accept-teleport", false);
+        lastLoginTime = config.getLong("last-login-time", System.currentTimeMillis());
+        lastLogoutTime = config.getLong("last-logout-time", System.currentTimeMillis());
+        ip.addAll(config.getStringList("ip"));
+        respawnPoint = config.getBoolean("respawn-point", true);
+        tpLogin = config.getBoolean("tp-login", true);
+
+        ConfigurationSection homesSection = config.getConfigurationSection("homes");
+        if (homesSection == null) {
+            return;
+        }
+
+        this.homes.clear();
+
+        for (String sectionName : homesSection.getKeys(false)) {
+            ConfigurationSection section = homesSection.getConfigurationSection(sectionName);
+
+            Location location = TorosamyCoreAPI.getLocation(section);
+
+            if (location == null) {
+                continue;
+            }
+
+            this.homes.put(sectionName, location);
+        }
+    }
+
+    public YamlConfiguration generateYamlConfiguration() {
+        YamlConfiguration config = new YamlConfiguration();
+
+        if (this.lastLocation != null) {
+            config.set("last-location", TorosamyCoreAPI.getConfig(lastLocation));
+        }
+        if (this.logoutLocation != null) {
+            config.set("logout-location", TorosamyCoreAPI.getConfig(logoutLocation));
+        }
+        config.set("last-login-time", lastLoginTime);
+        config.set("last-logout-time", lastLogoutTime);
+        config.set("auto-accept-teleport", autoAcceptTeleport);
+        config.set("invisible", invisible);
+        config.set("name", playerName);
+        config.set("money", money.doubleValue());
+        config.set("teleport-ignored", teleportIgnoreList);
+        config.set("teleport-silence", teleportRequestSilence);
+        config.set("tp-login", tpLogin);
+        config.set("respawn-point", respawnPoint);
+        config.set("ip", ip.stream().toList());
+
+
+        if (homes.isEmpty()) {
+            config.set("homes", null);
+            return config;
+        }
+
+        homes.forEach((name, location)-> {
+            config.set("homes." + name, TorosamyCoreAPI.getConfig(location));
+        });
+
+        return config;
+    }
+
+    public void save() {
+        YamlConfiguration config = generateYamlConfiguration();
+
+        new ConfigFile(
+                TorosamyEssential.instance,
+                playerName + ".yml",
+                List.of("userdata")
+        ).save(config);
     }
     
     public void update(Player player) {
@@ -101,161 +182,23 @@ public class Userdata {
 
         return homes.entrySet().iterator().next().getValue();
     }
-    public String getDefaultHomeName() {
+    public @Nullable String getDefaultHomeName() {
         if (homes.containsKey("home")) {
             return "home";
         }
 
-        return homes.entrySet().iterator().next().getKey();
-    }
-    
+        if (homes.isEmpty()) {
+            return null;
+        }
 
+        return homes.keySet().stream().toList().getFirst();
+    }
 
     public boolean hasHome() {
         return !homes.isEmpty();
     }
     public boolean hasHome(String homeName) {
         return homes.containsKey(homeName);
-    }
-    
-    public YamlConfiguration generateYamlConfiguration() {
-        YamlConfiguration config = new YamlConfiguration();
-        saveHomes(config);
-        saveMoney(config);
-        saveTeleportIgnoreList(config);
-        saveTeleportRequestSilence(config);
-        savePlayerName(config);
-        saveLastLocation(config);
-        saveLogoutLocation(config);
-        saveInvisible(config);
-        saveAutoAcceptTeleport(config);
-        saveLastLoginTime(config);
-        saveLastLogoutTime(config);
-        saveTpLogin(config);
-        saveRespawnPoint(config);
-        saveIP(config);
-        return config;
-    }
-    public ConfigurationSection saveIP(ConfigurationSection config) {
-        config.set("ip", ip.stream().toList());
-        return config;
-    }
-    
-    public ConfigurationSection saveRespawnPoint(ConfigurationSection config) {
-        config.set("respawn-point", respawnPoint);
-        return config;
-    }
-    
-    public ConfigurationSection saveLastLocation(ConfigurationSection config) {
-        Location location = lastLocation != null ?
-                lastLocation :
-                Bukkit.getWorlds().getFirst().getSpawnLocation();
-
-        config.set("last-location.x", location.getX());
-        config.set("last-location.y", location.getY());
-        config.set("last-location.z", location.getZ());
-        config.set("last-location.yaw", location.getYaw());
-        config.set("last-location.pitch", location.getPitch());
-        config.set("last-location.world", location.getWorld().getName());
-
-        return config;
-    }
-
-    public ConfigurationSection saveLogoutLocation(ConfigurationSection config) {
-        if (this.logoutLocation == null) {
-            Player player = Bukkit.getPlayer(this.playerName);
-            if (player == null) {
-                this.logoutLocation = CommandUtil.FIXED_RESPAWN_COMMAND.getLocation();
-            }else {
-                this.logoutLocation = player.getLocation();
-            }
-        }
-        
-        config.set("logout-location.x", logoutLocation.getX());
-        config.set("logout-location.y", logoutLocation.getY());
-        config.set("logout-location.z", logoutLocation.getZ());
-        config.set("logout-location.yaw", logoutLocation.getYaw());
-        config.set("logout-location.pitch", logoutLocation.getPitch());
-        config.set("logout-location.world", logoutLocation.getWorld().getName());
-        return config;
-    }
-    
-    
-    public ConfigurationSection saveHomes(ConfigurationSection config) {
-        if (homes.isEmpty()) {
-            config.set("homes", homes);
-            return config;
-        }
-        
-        homes.forEach((name, location)-> {
-            config.set("homes." + name + ".x", location.getX());
-            config.set("homes." + name + ".y", location.getY());
-            config.set("homes." + name + ".z", location.getZ());
-            config.set("homes." + name + ".yaw", location.getYaw());
-            config.set("homes." + name + ".pitch", location.getPitch());
-            config.set("homes." + name + ".world", location.getWorld().getName());
-        });
-        return config;
-    }
-    public ConfigurationSection saveTpLogin(ConfigurationSection config) {
-        config.set("tp-login", tpLogin);
-        return config;
-    }
-    public ConfigurationSection saveLastLoginTime(ConfigurationSection config) {
-        config.set("last-login-time", lastLoginTime);
-        return config;
-    }
-
-    public ConfigurationSection saveLastLogoutTime(ConfigurationSection config) {
-        config.set("last-logout-time", lastLogoutTime);
-        return config;
-    }
-    
-    public ConfigurationSection saveAutoAcceptTeleport(ConfigurationSection config) {
-        config.set("auto-accept-teleport", autoAcceptTeleport);
-        return config;
-    }
-    public ConfigurationSection saveInvisible(ConfigurationSection config) {
-        config.set("invisible", invisible);
-        return config;
-    }
-    
-    public ConfigurationSection savePlayerName(ConfigurationSection config) {
-        config.set("name", playerName);
-        return config;
-    }
-
-    public ConfigurationSection saveMoney(ConfigurationSection config) {
-        config.set("money", money.doubleValue());
-        return config;
-    }
-    
-    public ConfigurationSection saveTeleportIgnoreList(ConfigurationSection config) {
-        config.set("teleport-ignored", teleportIgnoreList);
-        return config;
-    }
-
-    public ConfigurationSection saveTeleportRequestSilence(ConfigurationSection config) {
-        config.set("teleport-silence", teleportRequestSilence);
-        return config;
-    }
-    
-    public Userdata setUserdata(ConfigurationSection config) {
-        setMoney(config);
-        setHomes(config);
-        setTeleportIgnoreList(config);
-        setTeleportRequestSilence(config);
-        setPlayerName(config);
-        setLastLocation(config);
-        setLogoutLocation(config);
-        setInvisible(config);
-        setAutoAcceptTeleport(config);
-        setLastLoginTime(config);
-        setLastLogoutTime(config);
-        setTpLogin(config);
-        setRespawnPoint(config);
-        setIP(config);
-        return this;
     }
 
     public void addIp(String ip) {
@@ -266,137 +209,7 @@ public class Userdata {
         this.ip.add(ip);
     }
 
-    public void setIP(ConfigurationSection config) {
-        ip.addAll(config.getStringList("ip"));
-    }
-    
-    public void setRespawnPoint(ConfigurationSection config) {
-        respawnPoint = config.getBoolean("respawn-point", true);
-    }
-    public void setTpLogin(ConfigurationSection config) {
-        tpLogin = config.getBoolean("tp-login", true);
-    }
-    
-    public void setLastLoginTime(ConfigurationSection config) {
-        lastLoginTime = config.getLong("last-login-time", System.currentTimeMillis());
-    }
 
-    public void setLastLogoutTime(ConfigurationSection config) {
-        lastLogoutTime = config.getLong("last-logout-time", System.currentTimeMillis());
-    }
-    
-    public void setAutoAcceptTeleport(ConfigurationSection config) {
-        autoAcceptTeleport = config.getBoolean("auto-accept-teleport", false);
-    }
-    public void setInvisible(ConfigurationSection config) {
-        invisible = config.getBoolean("invisible", false);
-    }
-
-    public void setLogoutLocation(ConfigurationSection config) {
-        ConfigurationSection section = config.getConfigurationSection("logout-location");
-        if (section == null) {
-            logoutLocation = null;
-            return;
-        }
-
-        String worldName = section.getString("world", null);
-        if (worldName == null) {
-            logoutLocation = null;
-            return;
-        }
-
-        World world = Bukkit.getWorld(worldName);
-        if (world == null) {
-            logoutLocation = null;
-            return;
-        }
-
-        final double x = section.getDouble("x", 0);
-        final double y = section.getDouble("y", 0);
-        final double z = section.getDouble("z", 0);
-        final float pitch = (float) section.getDouble("pitch", 0);
-        final float yaw = (float) section.getDouble("yaw", 0);
-
-        logoutLocation = new Location(world, x, y, z, yaw, pitch);
-    }
-    
-
-    public void setLastLocation(ConfigurationSection config) {
-        ConfigurationSection section = config.getConfigurationSection("last-location");
-        if (section == null) {
-            lastLocation = null;
-            return;
-        }
-
-        String worldName = section.getString("world", null);
-        if (worldName == null) {
-            lastLocation = null;
-            return;
-        }
-
-        World world = Bukkit.getWorld(worldName);
-        if (world == null) {
-            lastLocation = null;
-            return;
-        }
-        
-        final double x = section.getDouble("x", 0);
-        final double y = section.getDouble("y", 0);
-        final double z = section.getDouble("z", 0);
-        final float pitch = (float) section.getDouble("pitch", 0);
-        final float yaw = (float) section.getDouble("yaw", 0);
-        
-        lastLocation = new Location(world, x, y, z, yaw, pitch);
-    }
-    
-    public void setHomes(ConfigurationSection config) {
-        ConfigurationSection homesSection = config.getConfigurationSection("homes");
-        if (homesSection == null) {
-            return;
-        }
-        
-        this.homes.clear();
-
-        for (String sectionName : homesSection.getKeys(false)) {
-            ConfigurationSection section = config.getConfigurationSection("homes." + sectionName);
-            
-            final double x = section.getDouble("x", 0);
-            final double y = section.getDouble("y", 0);
-            final double z = section.getDouble("z", 0);
-            final float pitch = (float) section.getDouble("pitch", 0);
-            final float yaw = (float) section.getDouble("yaw", 0);
-
-            String worldName = section.getString("world", null);
-            if (worldName == null) {
-                continue;
-            }
-
-            World world = Bukkit.getWorld(worldName);
-            if (world == null) {
-                continue;
-            }
-
-            Location location = new Location(world, x, y, z, yaw, pitch);
-            this.homes.put(sectionName, location);
-        }
-    }
-    
-    public void setTeleportIgnoreList(ConfigurationSection config) {
-        if (config.getConfigurationSection("teleport-ignored") == null) {
-            return;
-        }
-
-        teleportIgnoreList.clear();
-
-        teleportIgnoreList.addAll(config.getStringList("teleport-ignored"));
-    }
-    public void setPlayerName(ConfigurationSection config) {
-        playerName = config.getString("name", null);
-    }
-    public void setTeleportRequestSilence(ConfigurationSection config) {
-        teleportRequestSilence = config.getBoolean("teleport-silence", false);
-    }
-    
     public boolean toggleTeleportRequestIgnore(String playerName) {
         if (teleportIgnoreList.contains(playerName)) {
             teleportIgnoreList.remove(playerName);
@@ -431,11 +244,7 @@ public class Userdata {
         BigDecimal result = money.add(amount, MATH_CONTEXT);
         return setMoney(result);
     }
-    
-    public void setMoney(ConfigurationSection config) {
-        this.money = BigDecimal.valueOf(config.getDouble("money", ConfigUtil.mainConfig.economy.minAmount));
-    }
-    
+
     public boolean setMoney(final BigDecimal balance) {
         if (balance.compareTo(TorosamyEssential.economy.getMinAmount()) < 0) {
             return false;
@@ -496,7 +305,7 @@ public class Userdata {
         homes.remove(home);
     }
     
-    public void setLogoutLocation(Location logoutLocation) {
+    public void setLogoutLocation(@Nullable Location logoutLocation) {
         this.logoutLocation = logoutLocation;
     }
 
@@ -509,11 +318,12 @@ public class Userdata {
         return tes;
     }
     
-    public void setLastLocation(Location lastLocation) {
+    public void setLastLocation(@Nullable Location lastLocation) {
         this.lastLocation = lastLocation;
     }
 
-    public Location getLogoutLocation() {
+
+    public @Nullable Location getLogoutLocation() {
         return logoutLocation;
     }
 
@@ -538,11 +348,18 @@ public class Userdata {
         return lastLogoutTime;
     }
 
-    public Location getLastLocation() {
+    public @Nullable Location getLastLocation() {
         return this.lastLocation;
     }
     
     public List<String> getIp() {
         return this.ip.stream().toList();
+    }
+
+    public boolean isPersistent() {
+        return persistent;
+    }
+    public void markPersistent() {
+        this.persistent = true;
     }
 }

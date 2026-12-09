@@ -33,7 +33,7 @@ public class EconomyCommand {
     @CommandDescription("进行经济排行")
     public void baltopPage(CommandSender sender, @Argument("page") Integer pageNumber) {
         if (pageNumber < 1) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.pageError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError));
             return;
         }
         
@@ -41,7 +41,7 @@ public class EconomyCommand {
             displayBaltop(sender, pageNumber);
             return;
         }
-        sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.balanceTopUpdating));
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopUpdating));
         Bukkit.getScheduler().runTaskAsynchronously(TorosamyEssential.instance, () -> {
             EconomyTop.updateTopList();
             
@@ -52,32 +52,30 @@ public class EconomyCommand {
     private void displayBaltop(CommandSender sender, Integer pageNumber) {
         List<EconomyTop> topList = EconomyTop.getTopList();
         if (topList.isEmpty()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.balanceTopUpdating));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopUpdating));
             return;
         }
 
-        Integer startIndex = TorosamyCoreAPI.getStartIndex(topList.size(), 8, pageNumber);
+        int startIndex = TorosamyCoreAPI.getStartIndex(topList.size(), 8, pageNumber);
         
-        Integer endIndex = TorosamyCoreAPI.getEndIndex(topList.size(), 8, pageNumber);
+        int endIndex = TorosamyCoreAPI.getEndIndex(topList.size(), 8, pageNumber);
         
-        Integer totalPage = TorosamyCoreAPI.getTotalPage(topList.size(), 8);
+        int totalPage = TorosamyCoreAPI.getTotalPage(topList.size(), 8);
         
         if (pageNumber < 1 || pageNumber > totalPage || startIndex == -1 || endIndex == -1) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.pageError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError));
             return;
         }
         
-        Integer nextPage = pageNumber + 1 > totalPage ?
-                totalPage :
-                pageNumber + 1;
+        int nextPage = Math.min(pageNumber + 1, totalPage);
 
         ConfigUtil.langConfig.balanceTopHeader.forEach(it->
-            sender.sendMessage(MessageUtil.format(it
+            sender.sendMessage(MessageUtil.component(it
                     .replace("%update_time%", MessageUtil.formatTimestamp(EconomyTop.getUpdateTime()))
                     .replace("%now_page%", pageNumber.toString())
-                    .replace("%total_page%", totalPage.toString())
+                    .replace("%total_page%", Integer.toString(totalPage))
                     .replace("%total_money%", EconomyTop.getTotalMoney())
-                    .replace("%next_page%", nextPage.toString()
+                    .replace("%next_page%", Integer.toString(nextPage)
             ))
         ));
         
@@ -87,16 +85,19 @@ public class EconomyCommand {
             }
             
             EconomyTop top = topList.get(i);
-            sender.sendMessage(i + 1 + ". " + top.getName() + ": " + TorosamyEssential.economy.format(top.getMoney()));
+            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.balanceTopEntry
+                    .replace("%rank%", String.valueOf(i + 1))
+                    .replace("%player_name%", top.getName())
+                    .replace("%amount%", TorosamyEssential.economy.format(top.getMoney()))));
         }
 
         ConfigUtil.langConfig.balanceTopFooter.forEach(it->
-                sender.sendMessage(MessageUtil.format(it
+                sender.sendMessage(MessageUtil.component(it
                         .replace("%update_time%", MessageUtil.formatTimestamp(EconomyTop.getUpdateTime()))
                         .replace("%now_page%", pageNumber.toString())
-                        .replace("%total_page%", totalPage.toString())
+                        .replace("%total_page%", Integer.toString(totalPage))
                         .replace("%total_money%", EconomyTop.getTotalMoney())
-                        .replace("%next_page%", nextPage.toString()
+                        .replace("%next_page%", Integer.toString(nextPage)
                     ))
         ));
     }
@@ -112,6 +113,11 @@ public class EconomyCommand {
     @Permission("essentials.economy.bal.other")
     @CommandDescription("查看玩家的经济")
     public void balEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName) {
+        if (!EssentialAPI.hasUserdata(playerName)) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            return;
+        }
+
         double balance = TorosamyEssential.economy.getBalance(playerName);
         
         sender.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyBal, playerName, balance));
@@ -121,14 +127,14 @@ public class EconomyCommand {
     @CommandDescription("设置玩家经济")
     public void setEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
         if (!EssentialAPI.hasUserdata(playerName)) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         Userdata userdata = EssentialAPI.getUserdata(playerName);
         
         if (!userdata.setMoney(BigDecimal.valueOf(amount))) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         sender.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economySet, playerName, amount));
@@ -181,7 +187,7 @@ public class EconomyCommand {
     @CommandDescription("支付玩家一定经济")
     public void payEconomy(Player player, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
         if (player.getName().equals(playerName)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.selfError));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
             return;
         }
 
@@ -190,23 +196,23 @@ public class EconomyCommand {
 
 
         if (!economy.has(player.getName(), amount)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
         
         if (!economy.hasAccount(playerName)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         Player receiver = Bukkit.getPlayer(playerName);
 
         if (receiver == null) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
-        if (economy.getBalance(playerName) + amount >= ConfigUtil.mainConfig.economy.maxAmount) {
+        if (economy.getBalance(playerName) + amount > ConfigUtil.mainConfig.economy.maxAmount) {
             player.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyMaxLimit, receiver, amount));
             return;
         }
@@ -223,9 +229,9 @@ public class EconomyCommand {
             return;
         }
 
-        player.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyPay, player, amount));
+        player.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyPay, receiver, amount));
 
-        receiver.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyReceive, receiver, amount));
+        receiver.sendMessage(TorosamyEconomy.getMessage(ConfigUtil.langConfig.economyReceive, player, amount));
     }
 
 

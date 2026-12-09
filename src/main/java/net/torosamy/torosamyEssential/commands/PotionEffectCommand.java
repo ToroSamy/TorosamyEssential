@@ -2,7 +2,6 @@ package net.torosamy.torosamyEssential.commands;
 
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
@@ -23,7 +22,7 @@ public class PotionEffectCommand {
     public void applyEffect(
         CommandSender sender, 
         @Argument("player") Player player, 
-        @Argument(value = "type", suggestions = "type") String type, 
+        @Argument(value = "potion", suggestions = "potion") String potion,
         @Argument("seconds")@Default("-1") Integer seconds,
         @Argument("level")@Default("1") Integer level,
         @Argument("ambient")@Default("true") Boolean ambient,
@@ -32,12 +31,12 @@ public class PotionEffectCommand {
         @Argument("message")@Default("true") Boolean message) {
         
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
         
-        PotionEffectType effectType = PotionEffectType.getByName(type);
+        PotionEffectType effectType = PotionEffectType.getByName(potion);
         
         if (effectType == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.effectNotFound));
@@ -49,49 +48,48 @@ public class PotionEffectCommand {
             return;
         }
 
-        if (seconds < 1) {
-            seconds = PotionEffect.INFINITE_DURATION;
-        }
+        int finalSeconds = seconds < 1 ? PotionEffect.INFINITE_DURATION : seconds * 20;
 
-        PotionEffect potionEffect = new PotionEffect(effectType, seconds * 20, level - 1, ambient, particles, icon);
+
+        PotionEffect potionEffect = new PotionEffect(effectType, finalSeconds, level - 1, ambient, particles, icon);
         
         player.addPotionEffect(potionEffect);
         
         if (message) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.effectGive
-                    .replaceAll("%player_name%", player.getName())
-                    .replaceAll("%type%", type)
+                    .replace("%player_name%", player.getName())
+                    .replace("%type%", potion)
             ));
         }
     }
 
-    @Command(value = "effect clear <player> [type] [message]")
+    @Command(value = "effect clear <player> [potion] [message]")
     @Permission("essentials.effect.clear")
     @CommandDescription("清除玩家药水效果")
     public void clearEffect(
             CommandSender sender,
             @Argument("player") Player player,
-            @Argument(value = "type", suggestions = "type")@Default("all") String type,
+            @Argument(value = "potion", suggestions = "potion")@Default("all") String potion,
             @Argument("message")@Default("true") Boolean message) {
 
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
-        if ("all".equals(type)) {
+        if ("all".equals(potion)) {
             player.clearActivePotionEffects();
             if (message) {
                 sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.effectClear
-                        .replaceAll("%player_name%", player.getName())
-                        .replaceAll("%type%", type)
+                        .replace("%player_name%", player.getName())
+                        .replace("%type%", potion)
                 ));
             }
             
             return;
         }
         
-        PotionEffectType effectType = PotionEffectType.getByName(type);
+        PotionEffectType effectType = PotionEffectType.getByName(potion);
 
         if (effectType == null) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.effectNotFound));
@@ -102,13 +100,13 @@ public class PotionEffectCommand {
 
         if (message) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.effectClear
-                    .replaceAll("%player_name%", player.getName())
-                    .replaceAll("%type%", type)
+                    .replace("%player_name%", player.getName())
+                    .replace("%type%", potion)
             ));
         }
     }
 
-    @Suggestions("type")
+    @Suggestions("potion")
     public List<String> type(CommandContext<CommandSender> context, CommandInput input) {
         List<String> result = new ArrayList<>();
         

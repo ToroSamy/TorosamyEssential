@@ -26,6 +26,7 @@ economy-receive: "&b[服务器娘]&a成功收到玩家 &e%player_name% &a的 &e%
 
 economy-bank-not-support: "&b[服务器娘]&c插件 &eTorosamyEssential &c暂且不支持银行功能"
 economy-bal: "&b[服务器娘]&a玩家 &e%player_name% &a当前积分: &e%now_amount%"
+economy-cost: "&b[服务器娘]&a本次操作消耗 &e%cost% &a积分。您目前积分: &e%now_amount%"
 
 worth-not-set: "&b[服务器娘]&c该物品没有设置对应的系统收购价格"
 
@@ -43,11 +44,15 @@ balance-top-header:
 balance-top-footer:
   - "&6输入&c/balancetop %next_page%&6来阅读下一页"
 balance-top-updating: "&b[服务器娘]&c排行榜数据正在加载中，请稍后再试。"
+balance-top-entry: "&e%rank%. &f%player_name% &7: &6%amount%"
 
-burn-successful: "&b[服务器娘]&a您点燃了玩家 &e%s% &a秒"
+burn-successful: "&b[服务器娘]&a您点燃了目标玩家，持续 &e%s% &a秒"
 nuke-successful: "&b[服务器娘]&a核爆预警"
 suicide-successful: "&a玩家 &e%player_name% &a患上了玉玉症"
 repair-successful: "&b[服务器娘]&a成功修复 &e%amount% &a件物品, 共消耗: &e%cost% &a积分"
+feed-success: "&b[服务器娘]&a成功将玩家 &e%player_name% &a的饥饿度设置为 &e%food%&a, 饱和度设置为 &e%saturation%"
+heal-success: "&b[服务器娘]&a成功恢复玩家 &e%player_name% &a的生命值、饥饿度并清除了药水效果"
+add-feed-success: "&b[服务器娘]&a成功为玩家 &e%player_name% &a增加 &e%food% &a点饥饿度、&e%saturation% &a点饱和度"
 trash-title: "&c&l▶ 垃圾处理箱 ◀"
 
 fly-set-enable: "&b[服务器娘]&a成功 &e开启 &a您的飞行"
@@ -59,6 +64,10 @@ force-equip-successful: "&b[服务器娘]&a你成功地把手中的物品戴在�
 force-equip-error: "&b[服务器娘]&c你手中没有物品可以戴上去"
 
 gamemode-set: "&b[服务器娘]&a成功将玩家 &e%player_name% &a的游戏模式设置为&e%mode%"
+gamemode-survival: "生存"
+gamemode-creative: "创造"
+gamemode-adventure: "冒险"
+gamemode-spectator: "旁观"
 
 warp-set-successful: "&b[服务器娘]&a成功设置传送点 &e%warp_name% &a为当前位置"
 warp-delete-successful: "&b[服务器娘]&a传送点 &e%warp_name% &a已被删除"
@@ -95,7 +104,7 @@ teleport-never-silence: "&b[服务器娘]&a已允许接收除管理员外的传�
 teleport-sender-silence: "&b[服务器娘]&a该玩家已设置不再接收外界的任何传送请求"
 teleport-self-silence: "&b[服务器娘]&a您已设置不再接收外界的任何传送请求"
 
-teleport-request-repeat: "&b[服务器娘]&c您和该玩家之间已经存在一个传送请求"
+teleport-request-repeat: "&b[服务器娘]&c因传送请求重复而执行失败"
 teleport-sender-tpa-message: "&b[服务器娘]&a向玩家 &e%player_name% &a发起传送请求将于 &e%expired%&a 秒后自动取消"
 teleport-sender-tpa-cancel-message: "&b[服务器娘]&a输入 &e/tpacancel %player_name% &a取消请求"
 teleport-sender-tpa-cancel-hover: "&e点击取消传送请求"
@@ -128,6 +137,8 @@ teleport-receiver-tpahere-tpdeny-command: "/tpdeny"
 #never-tes: "&b[服务器娘]&a外战看滔博"
 last-login: "&b[服务器娘]&a上次登录: &e%time%&a"
 last-logout: "&b[服务器娘]&a上次退出: &e%time%&a"
+seen-ip: "&b[服务器娘]&a玩家 &e%player_name% &a登录过的 IP (&e%amount%&a): &e%holder%"
+seen-ip-header: "&b[服务器娘]&a该 IP 登录过的玩家: &e%holder%"
 list: 
   - "&a运行最大在线人数: &e%max%"
   - "&a本次在线人数: &e%now%"

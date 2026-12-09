@@ -1,10 +1,9 @@
 package net.torosamy.torosamyEssential.listener;
 
-import net.torosamy.torosamyEssential.utils.CommandUtil;
+import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Location;
 import org.bukkit.World;
 import org.bukkit.entity.Entity;
-import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -17,13 +16,14 @@ public class ProtectionListener implements Listener {
         if (!(victim instanceof Player victimPlayer)) {
             return; 
         }
-        Location location = CommandUtil.SPAWN_COMMAND.getLocation();
-        
-        if (location == null) {
+
+        Location spawn = ConfigUtil.mainConfig.spawn;
+
+        if (spawn == null) {
             return;
         }
 
-        World world = location.getWorld();
+        World world = spawn.getWorld();
 
         if (world == null) {
             return;
@@ -32,10 +32,17 @@ public class ProtectionListener implements Listener {
         if (!victimPlayer.getWorld().getName().equals(world.getName())) {
             return;
         }
-        
-        if (!CommandUtil.SPAWN_COMMAND.inLocation(victimPlayer.getLocation())) {
+
+        Location location = victimPlayer.getLocation();
+
+        if (!location.getWorld().equals(ConfigUtil.mainConfig.spawn.getWorld())) {
             return;
         }
+
+        if (location.distanceSquared(spawn) > ConfigUtil.mainConfig.spawnProtectRadius * ConfigUtil.mainConfig.spawnProtectRadius) {
+            return;
+        }
+
 
         event.setCancelled(true);
     }

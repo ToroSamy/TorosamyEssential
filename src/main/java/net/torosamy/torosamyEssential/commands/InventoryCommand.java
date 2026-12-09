@@ -26,7 +26,7 @@ public class InventoryCommand {
     @CommandDescription("打开指定玩家的末影箱")
     public void openOtherEnderChest(Player sender, @Argument("player") Player target) {
         if (target == null || !target.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -40,12 +40,12 @@ public class InventoryCommand {
     public void openOtherInventory(Player sender, @Argument("player") Player target) {
 
         if (target == null || !target.isOnline()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
         if (sender.getName().equals(target.getName())) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.selfError));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
             return;
         }
         
@@ -75,7 +75,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个工作台")
     public void openWorkbench(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -94,7 +94,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个铁砧")
     public void openAnvil(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -114,7 +114,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个制图台")
     public void openCartographyTableOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -133,7 +133,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个砂轮")
     public void openGrindstoneOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -152,7 +152,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个织布机")
     public void openLoomOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -171,7 +171,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个锻造台")
     public void openSmithingTableOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
@@ -190,7 +190,7 @@ public class InventoryCommand {
     @CommandDescription("为玩家打开一个切石机")
     public void openStonecutterOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         

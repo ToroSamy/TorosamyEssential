@@ -4,7 +4,6 @@ package net.torosamy.torosamyEssential.listener;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
-import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
@@ -17,9 +16,6 @@ import org.bukkit.event.player.PlayerQuitEvent;
 import java.net.InetSocketAddress;
 
 public class UpdateListener implements Listener {
-    
-
-
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
@@ -51,12 +47,11 @@ public class UpdateListener implements Listener {
     
     @EventHandler
     public void onLeave(PlayerQuitEvent e) {
-        String name = e.getPlayer().getName();
         Userdata userdata = EssentialAPI.getUserdata(e.getPlayer());
         userdata.setLogoutLocation(e.getPlayer().getLocation());
         userdata.updateLastLogoutTime();
  
-        EssentialAPI.save(name);
+        userdata.save();
         HistoryOnline.updateHistoryOnline();
     }
     
@@ -65,7 +60,7 @@ public class UpdateListener implements Listener {
         Player player = event.getPlayer();
 
         if (!player.hasPlayedBefore()) {
-            Location location = CommandUtil.SPAWN_COMMAND.getLocation();
+            Location location = ConfigUtil.mainConfig.spawn;
             if (location != null && location.getWorld() != null) {
                 player.teleport(location);
             }
@@ -80,7 +75,7 @@ public class UpdateListener implements Listener {
             return;
         }
 
-        Location location = CommandUtil.TP_LOGIN_COMMAND.getTpLoginLocation();
+        Location location = ConfigUtil.mainConfig.tpLogin.location;
 
         if (location != null && location.getWorld() != null) {
             player.teleport(location);

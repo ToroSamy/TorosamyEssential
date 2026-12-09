@@ -11,10 +11,6 @@ repair:
     enable: true
     bypass-permission: essentials.repair.bypass.economy
     amount: 1000.0
-  cooldown: # TODO 暂时用不到 比较懒
-    enable: false
-    bypass-permission: essentials.repair.bypass.cooldown
-    amount: 60
 
 ball-speed: 2.0
 
@@ -25,7 +21,6 @@ home:
 
 teleport:
   cooldown: 3
-  bypass-cooldown-permission: essentials.teleport.cooldown.bypass
 teleport-request:
   valid-duration: 120
 
@@ -34,20 +29,14 @@ louis:
     enable: true
     bypass-permission: essentials.louis.bypass.economy
     amount: 1000.0
-  cooldown: # TODO 暂时用不到 比较懒
-    enable: false
-    bypass-permission: essentials.louis.bypass.cooldown
-    amount: 60
+
 
 suicide:
   economy:
     enable: true
     bypass-permission: essentials.suicide.bypass.economy
     amount: 1000.0
-  cooldown: # TODO 暂时用不到 比较懒
-    enable: false
-    bypass-permission: essentials.suicide.bypass.cooldown
-    amount: 60
+
 
 say:
   - '<gradient:aqua:green:aqua>[后台][龙猫]: %message%'
@@ -62,20 +51,14 @@ feed:
     enable: true
     bypass-permission: essentials.feed.bypass.economy
     amount: 1000.0
-  cooldown: # TODO 暂时用不到 比较懒
-    enable: false
-    bypass-permission: essentials.feed.bypass.cooldown
-    amount: 60
+
 
 heal:
   economy:
     enable: true
     bypass-permission: essentials.heal.bypass.economy
     amount: 1000.0
-  cooldown: # TODO 暂时用不到 比较懒
-    enable: false
-    bypass-permission: essentials.heal.bypass.cooldown
-    amount: 60
+
 
 give-more-item-drop-ground: true
 
@@ -92,15 +75,27 @@ clean-drops-remind-seconds: 30
 tp-login:
   default-enable: true
   enable: false
-  world: lobby
-  x: 210.5
-  y: 9.0
-  z: 38.5
-  yaw: -177.5
-  pitch: 1.5
+  location:
+    world: lobby
+    x: 210.5
+    y: 9.0
+    z: 38.5
+    yaw: -177.5
+    pitch: 1.5
+
 respawn-point:
   default-enable: true
   enable: true
+  location:
+    world: lobby
+    x: 210.5
+    y: 9.0
+    z: 38.5
+    yaw: -177.5
+    pitch: 1.5
+
+
+spawn:
   world: lobby
   x: 210.5
   y: 9.0

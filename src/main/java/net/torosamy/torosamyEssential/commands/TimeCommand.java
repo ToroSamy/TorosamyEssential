@@ -41,14 +41,14 @@ public class TimeCommand {
         if (tick > 0) {
             world.setTime(tick);
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.timeSet
-                    .replaceAll("%tick%", tick.toString())));
+                    .replace("%tick%", tick.toString())));
             return;
         }
         
         tick = timeTypes.getOrDefault(type, 1000);
         
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.timeSet
-                .replaceAll("%tick%", tick.toString())));
+                .replace("%tick%", tick.toString())));
     }
 
 

@@ -56,7 +56,7 @@ public class WeatherCommand {
         }
         
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.weatherChange
-                .replaceAll("%tick%", tick.toString())));
+                .replace("%tick%", tick.toString())));
     }
     
 

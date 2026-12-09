@@ -1,10 +1,8 @@
 package net.torosamy.torosamyEssential.commands;
 
 import net.torosamy.torosamyCore.utils.MessageUtil;
-import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
-import org.bukkit.GameMode;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -23,7 +21,7 @@ import java.util.List;
 import java.util.Map;
 
 public class ArmorCommand {
-    private Map<String, Inventory> playerArmors = new HashMap<>();
+    private final Map<String, Inventory> playerArmors = new HashMap<>();
     
     private final List<String> slots = List.of(
             EquipmentSlot.HEAD.name(), 
@@ -38,7 +36,7 @@ public class ArmorCommand {
     public void getArmor(Player player, @Argument("player") Player target) {
 
         if (target == null || !target.isOnline()) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -54,19 +52,19 @@ public class ArmorCommand {
         ItemStack boots = inv.getBoots();
         ItemStack offhand = inv.getItemInOffHand();
 
-        if (helmet != null && helmet.getType() != Material.AIR) {
+        if (helmet.getType() != Material.AIR) {
             armorInventory.addItem(helmet);
             inv.setHelmet(null);
         }
-        if (chestplate != null && chestplate.getType() != Material.AIR) {
+        if (chestplate.getType() != Material.AIR) {
             armorInventory.addItem(chestplate);
             inv.setChestplate(null);
         }
-        if (leggings != null && leggings.getType() != Material.AIR) {
+        if (leggings.getType() != Material.AIR) {
             armorInventory.addItem(leggings);
             inv.setLeggings(null);
         }
-        if (boots != null && boots.getType() != Material.AIR) {
+        if (boots.getType() != Material.AIR) {
             armorInventory.addItem(boots);
             inv.setBoots(null);
         }
@@ -112,7 +110,7 @@ public class ArmorCommand {
         ItemStack handItem = inventory.getItemInMainHand();
 
         if (handItem.getType().isAir()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.forceEquipError));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.forceEquipError));
             return;
         }
         
@@ -122,7 +120,7 @@ public class ArmorCommand {
 
         inventory.setItemInMainHand(equipItem);
 
-        commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.forceEquipSuccessful));
+        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.forceEquipSuccessful));
     }
     
     @Command(value = "hat")
@@ -140,7 +138,7 @@ public class ArmorCommand {
 
     @Parser(name = "slot")
     public EquipmentSlot parserSlot(CommandContext<CommandSender> context, CommandInput input) {
-        String slot = input.readString();
+        String slot = input.readString().toUpperCase();
         
         if (EquipmentSlot.CHEST.name().equals(slot)) {
             return EquipmentSlot.CHEST;

@@ -16,19 +16,19 @@ public class PunishCommand {
     @CommandDescription("点燃目标玩家指定秒数")
     public void burnPlayerWithTime(CommandSender commandSender, @Argument("player") Player target, @Argument("seconds") int seconds) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         
         if (seconds <= 0) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.amountError));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
 
 
         target.setFireTicks(seconds * 20);
 
-        commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.burnSuccessful.replaceAll("%s%", String.valueOf(seconds))));
+        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.burnSuccessful.replace("%s%", String.valueOf(seconds))));
     }
     
     
@@ -44,7 +44,7 @@ public class PunishCommand {
     @CommandDescription("在目标玩家身上召唤闪电")
     public void strikeOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
@@ -69,7 +69,7 @@ public class PunishCommand {
         @Argument("break")@Default("false") boolean breakBlock,
         @Argument("particle")@Default("true") boolean particle) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         Location location = target.getLocation();
@@ -97,7 +97,7 @@ public class PunishCommand {
     @CommandDescription("在目标玩家位置生成并引爆25个从天而降的TNT")
     public void nukeOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
         Location center = target.getLocation();
@@ -108,7 +108,7 @@ public class PunishCommand {
         lineNuke(center.clone().add(0,0,-4));
         lineNuke(center.clone().add(0,0,-8));
         
-        target.sendMessage(MessageUtil.format(ConfigUtil.langConfig.nukeSuccessful));
+        target.sendMessage(MessageUtil.component(ConfigUtil.langConfig.nukeSuccessful));
     }
     
     public void lineNuke(Location location) {

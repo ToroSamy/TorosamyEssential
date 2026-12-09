@@ -1,18 +1,26 @@
 package net.torosamy.torosamyEssential.config;
 
 import net.torosamy.torosamyCore.config.IConfigManage;
+import org.bukkit.Location;
+import org.jspecify.annotations.Nullable;
+
 
 import java.util.List;
 
 public class MainConfig implements IConfigManage {
     public boolean giveMoreItemDropGround;
     public boolean worthSystemEnable;
-    public EnableOption tpLogin = new EnableOption();
-    public EnableOption respawnPoint = new EnableOption();
-    public class EnableOption implements IConfigManage {
+    public TpLoginOption tpLogin = new TpLoginOption();
+    public TpLoginOption respawnPoint = new TpLoginOption();
+    public class TpLoginOption implements IConfigManage {
         public boolean enable;
         public boolean defaultEnable;
+        @Nullable
+        public Location location;
     }
+
+    @Nullable
+    public Location spawn;
     
     public Economy economy = new Economy();
     public class Economy implements IConfigManage {

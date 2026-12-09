@@ -1,0 +1,42 @@
+world:
+  x: -66.5
+  y: 77.0
+  z: -94.5
+  yaw: 180
+  pitch: -5
+  world: world
+temp:
+  x: -120.5
+  y: 120
+  z: 311.5
+  yaw: 0
+  pitch: 0
+  world: temp
+game:
+  world: lobby
+  x: 237.5
+  y: 17.0
+  z: -465.5
+  yaw: 180.0
+  pitch: 0.0
+tutorial:
+  x: -99.5
+  y: 63.0
+  z: 25.5
+  yaw: -128.5
+  pitch: 3.5
+  world: world
+world_nether:
+  x: -317.5
+  y: 95.0
+  z: -66.5
+  yaw: -90.5
+  pitch: 55.5
+  world: world_nether
+world_the_end:
+  x: 73.5
+  y: 58.0
+  z: 0.5
+  yaw: 0
+  pitch: 0
+  world: world_the_end

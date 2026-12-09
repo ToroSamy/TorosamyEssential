@@ -14,14 +14,11 @@ import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 
 import java.io.File;
-import java.io.IOException;
-import java.time.LocalDate;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.logging.Level;
 
 public class EssentialAPI {
-    public static final Random RANDOM = new Random();
-    
     public static final HashMap<String, String> DeathMessage = new HashMap<>();
 
     private static final ConcurrentHashMap<String, Userdata> userdatas = new ConcurrentHashMap<>();
@@ -32,7 +29,7 @@ public class EssentialAPI {
     
     public static Userdata getUserdata(Player player) {
         Userdata userdata = getUserdata(player.getName());
-
+        userdata.markPersistent();
         userdata.update(player);
         
         return userdata;
@@ -45,10 +42,13 @@ public class EssentialAPI {
     public static boolean hasUserdata(String playerName) {
         return userdatas.containsKey(playerName);
     }
-    
-    
+
+
     public static List<String> getUserdataNames() {
-        return userdatas.keySet().stream().toList();
+        return userdatas.values().stream()
+                .filter(Userdata::isPersistent)
+                .map(Userdata::getPlayerName)
+                .toList();
     }
     
     public static void updateUserdata(String playerName, Userdata userdata) {
@@ -99,7 +99,7 @@ public class EssentialAPI {
         }
         
         YamlConfiguration config = YamlConfiguration.loadConfiguration(userFile);
-        Userdata userdata = new Userdata(config);
+        Userdata userdata = new Userdata(config, playerName);
         userdatas.put(playerName, userdata);
         return userdata;
     }
@@ -108,44 +108,38 @@ public class EssentialAPI {
         return TorosamyCoreAPI.getConfigs(TorosamyEssential.instance, List.of("userdata")).values().stream().toList();
     }
 
-    public static void save(String playerName) {
-        File userdataFolder = new File(TorosamyEssential.instance.getDataFolder(), "userdata");
 
-        if (!userdataFolder.exists()) {
-            userdataFolder.mkdirs();
-            load(playerName);
-        }
-
-        Userdata userdata = userdatas.get(playerName);
-        
-        File file = new File(userdataFolder, playerName + ".yml");
-        YamlConfiguration config = userdata.generateYamlConfiguration();
-        try {
-            config.save(file);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        }
-    }
 
     public static void load() {
         userdatas.clear();
         for (ConfigurationSection it : TorosamyCoreAPI.getConfigs(TorosamyEssential.instance, List.of("userdata")).values()) {
-            Userdata userdata = new Userdata(it);
-            if (userdata.getPlayerName() == null) {
+            String playerName = it.getString("name", null);
+
+            if (playerName == null) {
                 continue;
             }
-            
-            userdatas.put(userdata.getPlayerName(), userdata);
+
+            Userdata userdata = new Userdata(it, playerName);
+
+            userdatas.put(playerName, userdata);
         }
-        Bukkit.getConsoleSender().sendMessage(MessageUtil.format(ConfigUtil.langConfig.loadUserdatasMessage.replaceAll("%amount%", String.valueOf(userdatas.size()))));
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(ConfigUtil.langConfig.loadUserdatasMessage.replace("%amount%", String.valueOf(userdatas.size()))));
     }
     
+
     public static void save() {
-        userdatas.forEach((playerName, userdata)-> {
-            save(playerName);
+        userdatas.forEach((playerName, userdata) -> {
+            try {
+                if (!userdata.isPersistent()) {
+                    return;
+                }
+                userdata.save();
+            } catch (Exception e) {
+                TorosamyEssential.instance.getLogger().log(Level.WARNING, "保存玩家数据失败: " + playerName, e);
+            }
         });
     }
-    
+
     public static List<Userdata> getUserdatasByIp(String ip) {
         if (ip == null || ip.isBlank()) {
             return List.of();

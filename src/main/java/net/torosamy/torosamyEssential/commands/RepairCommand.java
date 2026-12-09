@@ -5,7 +5,6 @@ import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.PlayerInventory;
@@ -57,7 +56,7 @@ public class RepairCommand {
 
         
         if (!economy.has(player.getName(), costAmount)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
 
@@ -106,7 +105,7 @@ public class RepairCommand {
 
 
         if (!economy.has(player.getName(), costAmount)) {
-            player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.economyDeficiency));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
             return;
         }
 
@@ -148,9 +147,9 @@ public class RepairCommand {
     }
     
     public void sendMessage(Player player, int amount, double cost) {
-        player.sendMessage(MessageUtil.format(ConfigUtil.langConfig.repairSuccessful
-                .replaceAll("%amount%", String.valueOf(amount))
-                .replaceAll("%cost%", TorosamyEssential.economy.format(cost))
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.repairSuccessful
+                .replace("%amount%", String.valueOf(amount))
+                .replace("%cost%", TorosamyEssential.economy.format(cost))
         ));
     }
 }

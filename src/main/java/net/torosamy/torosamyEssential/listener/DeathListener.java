@@ -1,7 +1,6 @@
 package net.torosamy.torosamyEssential.listener;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
-import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
@@ -33,7 +32,7 @@ public class DeathListener implements Listener {
         Userdata userdata = EssentialAPI.getUserdata(player);
         
         if (ConfigUtil.mainConfig.respawnPoint.enable && userdata.isRespawnPoint()) {
-            Location location = CommandUtil.FIXED_RESPAWN_COMMAND.getLocation();
+            Location location = ConfigUtil.mainConfig.respawnPoint.location;
             if (location != null && location.getWorld() != null) {
                 event.setRespawnLocation(location);
             }
