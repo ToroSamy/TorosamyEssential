@@ -20,6 +20,7 @@ public class LangConfig implements IConfigManage {
     public List<String> balanceTopHeader;
     public List<String> balanceTopFooter;
     public String balanceTopUpdating;
+    public String balanceTopEmpty;
     public String balanceTopEntry;
 
     public String economySystemName;
@@ -51,6 +52,8 @@ public class LangConfig implements IConfigManage {
     public String healSuccess;
     public String flyEnable;
     public String flyDisable;
+    public String vanishEnable;
+    public String vanishDisable;
     public String forceEquipSuccessful;
     public String forceEquipError;
     public String warpSetSuccessful;
@@ -73,6 +76,7 @@ public class LangConfig implements IConfigManage {
     public String itemTakeFailed;
     public String spawnerItemError;
     public String entityNotSpawnable;
+    public String spawnerPlaceDenied;
     public String autoAcceptTeleport;
     public String neverAutoAcceptTeleport;
     public String worthNotSet;
@@ -93,6 +97,7 @@ public class LangConfig implements IConfigManage {
     public String neverRespawnPoint;
     public List<String> mambaOut;
     public String mambaOutBroadcast;
+    public String chronoStasisSuccess;
 
     public String teleportRequestRepeat;
     public String teleportSenderAccept;
@@ -147,4 +152,6 @@ public class LangConfig implements IConfigManage {
     public String enchantmentGive;
     public String enchantmentClear;
     public String enchantmentNotFound;
+    public String enchantmentHandEmpty;
+    public String enchantmentCustomItem;
 }

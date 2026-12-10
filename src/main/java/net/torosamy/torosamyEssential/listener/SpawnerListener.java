@@ -1,5 +1,7 @@
 package net.torosamy.torosamyEssential.listener;
 
+import net.torosamy.torosamyCore.utils.MessageUtil;
+import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Material;
 import org.bukkit.block.Block;
 import org.bukkit.block.CreatureSpawner;
@@ -34,6 +36,7 @@ public class SpawnerListener implements Listener {
 
         Player player = event.getPlayer();
         if (!player.hasPermission("essentials.spawner." + type.name().toLowerCase())) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.spawnerPlaceDenied));
             event.setCancelled(true);
             return;
         }

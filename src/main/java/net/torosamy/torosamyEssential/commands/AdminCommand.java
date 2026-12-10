@@ -6,17 +6,14 @@ import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.VanishUtil;
 import org.bukkit.*;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
 import org.incendo.cloud.annotation.specifier.Greedy;
 import org.incendo.cloud.annotations.*;
-import org.incendo.cloud.annotations.suggestion.Suggestions;
 
 import java.util.List;
-
-import static org.bukkit.potion.PotionEffectType.INVISIBILITY;
 
 public class AdminCommand {
     @Command(value = "ess reload [user]")
@@ -130,25 +127,18 @@ public class AdminCommand {
     }
 
     @Command(value = "v")
-    @Permission("essentials.invisible")
+    @Permission(VanishUtil.COMMAND_PERMISSION)
     @CommandDescription("隐藏自身")
     public void invisible(Player player) {
-        if (!EssentialAPI.getUserdata(player).toggleInvisible()) {
-            player.removePotionEffect(INVISIBILITY);
-            Bukkit.getOnlinePlayers().forEach(it->it.showPlayer(TorosamyEssential.instance, player));
+        Userdata userdata = EssentialAPI.getUserdata(player);
+
+        if (userdata.toggleInvisible()) {
+            VanishUtil.apply(player);
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.vanishEnable));
             return;
         }
-        
-        PotionEffect invisibilityEffect = new PotionEffect(
-                INVISIBILITY,
-                Integer.MAX_VALUE,
-                1,
-                false,
-                false
-        );
-        
-        player.addPotionEffect(invisibilityEffect, true);
-    
-        Bukkit.getOnlinePlayers().forEach(it->it.hidePlayer(TorosamyEssential.instance, player));
+
+        VanishUtil.remove(player);
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.vanishDisable));
     }
 }

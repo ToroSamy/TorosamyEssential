@@ -4,7 +4,6 @@ import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.config.MainConfig;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.Damageable;

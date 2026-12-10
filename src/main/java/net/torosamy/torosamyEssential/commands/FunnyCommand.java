@@ -6,10 +6,11 @@ import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.item.meta.DisplayName;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
-import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.config.MainConfig;
 import net.torosamy.torosamyEssential.scheduler.TimeStopTask;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.DeathMessageUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
@@ -35,10 +36,21 @@ public class FunnyCommand {
 
     private static final long WITCH_CLEANUP_TICKS = BURN_DURATION_TICKS + 20L * 5;
 
+    private static final int MAX_TIME_STOP_SECONDS = 120;
+
+    private static final int MAX_BLINK_DISTANCE = 50;
+
+    private static final int MAX_SOAP_DISTANCE = 10;
+
     @Command("soap <drop> <target> [distance]")
     @Permission("essentials.soap")
     @CommandDescription("丢肥皂")
     public void dropSoap(CommandSender sender, @Argument("drop") Player dropPlayer, @Argument("target") Player target, @Argument("distance")@Default("1") Integer distance) {
+        if (distance < 1 || distance > MAX_SOAP_DISTANCE) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            return;
+        }
+
         Location playerLocation = dropPlayer.getLocation();
 
         Location behindLocation = playerLocation.clone().add(
@@ -96,7 +108,7 @@ public class FunnyCommand {
 
         player.getWorld().dropItemNaturally(player.getLocation(), head);
         
-        EssentialAPI.DeathMessage.put(player.getName(), MessageUtil.component(player, ConfigUtil.langConfig.louis));
+        DeathMessageUtil.set(player.getName(), MessageUtil.component(player, ConfigUtil.langConfig.louis));
 
         player.setHealth(0);
     }
@@ -131,7 +143,7 @@ public class FunnyCommand {
 
         int index = TorosamyCoreAPI.RANDOM.nextInt(ConfigUtil.mainConfig.suicideBombReason.size());
 
-        EssentialAPI.DeathMessage.put(player.getName(), MessageUtil.component(player, ConfigUtil.mainConfig.suicideBombReason.get(index)));
+        DeathMessageUtil.set(player.getName(), MessageUtil.component(player, ConfigUtil.mainConfig.suicideBombReason.get(index)));
 
         player.getWorld().createExplosion(player.getLocation(), power, false, false);
 
@@ -140,15 +152,17 @@ public class FunnyCommand {
         }
     }
 
-    @Command(value = "chrono-stasis <player> <seconds>")
+    @Command(value = "chrono-stasis <player> <seconds> [message]")
     @Permission("essentials.chrono-stasis")
     @CommandDescription("时停一名玩家")
-    public void timeStop(CommandSender sender, @Argument("player") Player target, @Argument("seconds") Integer seconds) {
+    public void timeStop(CommandSender sender, @Argument("player") Player target, @Argument("seconds") Integer seconds, @Argument("message")@Default("true") boolean message) {
         if (!target.isOnline()) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
         }
 
-        if (seconds < 1) {
+        if (seconds < 1 || seconds > MAX_TIME_STOP_SECONDS) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }
         Location oldLocation = target.getLocation();
@@ -179,6 +193,12 @@ public class FunnyCommand {
 
         new TimeStopTask(target, seconds, oldLocation)
                 .runTaskTimer(TorosamyEssential.instance, 0L, 1L);
+
+        if (message) {
+            InfoUtil.sendSameMessage(sender, target, ConfigUtil.langConfig.chronoStasisSuccess
+                    .replace("%player_name%", target.getName())
+                    .replace("%seconds%", String.valueOf(seconds)));
+        }
     }
 
 
@@ -214,7 +234,7 @@ public class FunnyCommand {
             return;
         }
 
-        if (distance <= 0) {
+        if (distance <= 0 || distance > MAX_BLINK_DISTANCE) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
             return;
         }

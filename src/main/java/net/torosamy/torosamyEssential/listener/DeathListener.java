@@ -3,6 +3,7 @@ import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.DeathMessageUtil;
 import org.bukkit.Location;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
@@ -18,7 +19,7 @@ public class DeathListener implements Listener {
         Userdata userdata = EssentialAPI.getUserdata(player);
         userdata.setLastLocation(player.getLocation());
         
-        Component message = EssentialAPI.DeathMessage.remove(player.getName());
+        Component message = DeathMessageUtil.take(player.getName());
         if (message == null) {
             return;
         }

@@ -43,10 +43,12 @@ public class EnchantmentCommand {
         ItemStack item = player.getEquipment().getItemInMainHand();
         
         if (item.getType() == Material.AIR) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentHandEmpty));
             return;
         }
         
         if (!custom && TorosamyCoreAPI.isCustomItem(item)) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentCustomItem));
             return;
         }
 
@@ -60,6 +62,7 @@ public class EnchantmentCommand {
         ItemMeta meta = item.getItemMeta();
         
         if (meta == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentHandEmpty));
             return;
         }
         
@@ -90,15 +93,18 @@ public class EnchantmentCommand {
 
         ItemStack item = player.getEquipment().getItemInMainHand();
         if (item.getType() == Material.AIR) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentHandEmpty));
             return;
         }
         
         if (!custom && TorosamyCoreAPI.isCustomItem(item)) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentCustomItem));
             return;
         }
         ItemMeta meta = item.getItemMeta();
 
         if (meta == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentHandEmpty));
             return;
         }
         

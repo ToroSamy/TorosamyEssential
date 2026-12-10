@@ -85,10 +85,6 @@ public class InfoUtil {
         sendSameMessage(sender, target, MessageUtil.component(message));
     }
 
-    public static Component economyMessage(@NonNull String text, double nowAmount, double amount) {
-        return economyMessage(text, ConfigUtil.langConfig.economySystemName, nowAmount, amount);
-    }
-
     public static Component economyMessage(@NonNull String text, @NonNull String playerName, double amount) {
         return economyMessage(text, playerName, TorosamyEssential.economy.getBalance(playerName), amount);
     }

@@ -1,17 +1,13 @@
 package net.torosamy.torosamyEssential.api;
 
-import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
-import org.bukkit.World;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
-import org.bukkit.entity.Entity;
-import org.bukkit.entity.Item;
 import org.bukkit.entity.Player;
 
 import java.io.File;
@@ -20,16 +16,21 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 public class EssentialAPI {
-    public static final HashMap<String, Component> DeathMessage = new HashMap<>();
-
     private static final ConcurrentHashMap<String, Userdata> userdatas = new ConcurrentHashMap<>();
     
     public static Userdata getUserdata(String playerName) {
-        return userdatas.computeIfAbsent(playerName, Userdata::new);
+        Userdata userdata = userdatas.get(playerName);
+
+        if (userdata != null) {
+            return userdata;
+        }
+
+        // 未登记的玩家只返回临时对象 不写入 userdatas
+        return new Userdata(playerName);
     }
     
     public static Userdata getUserdata(Player player) {
-        Userdata userdata = getUserdata(player.getName());
+        Userdata userdata = userdatas.computeIfAbsent(player.getName(), Userdata::new);
         userdata.markPersistent();
         userdata.update(player);
         
@@ -49,36 +50,34 @@ public class EssentialAPI {
     }
 
 
-    public static List<String> getInvisiblePlayer() {
-        List<String> list = new ArrayList<>();
-        userdatas.forEach((name, data)->{
-            if (data.isInvisible()) {
-                list.add(name);
-            }
-        });
-        return list;
+    public static List<String> invisibleList() {
+        return userdatas.values().stream()
+                .filter(Userdata::isInvisible)
+                .map(Userdata::getPlayerName).toList();
     }
 
-    
     public static Userdata load(String playerName) {
         File userdataFolder = new File(TorosamyEssential.instance.getDataFolder(), "userdata");
 
         if (!userdataFolder.exists()) {
             userdataFolder.mkdirs();
-            Userdata userdata = new Userdata(playerName);
-            userdatas.put(playerName, userdata);
-            return userdata;
+            return createUserdata(playerName);
         }
 
         File userFile = new File(userdataFolder, playerName + ".yml");
         if (!userFile.exists()) {
-            Userdata userdata = new Userdata(playerName);
-            userdatas.put(playerName, userdata);
-            return userdata;
+            return createUserdata(playerName);
         }
         
         YamlConfiguration config = YamlConfiguration.loadConfiguration(userFile);
         Userdata userdata = new Userdata(config, playerName);
+        userdatas.put(playerName, userdata);
+        return userdata;
+    }
+
+    private static Userdata createUserdata(String playerName) {
+        Userdata userdata = new Userdata(playerName);
+        userdata.markPersistent();
         userdatas.put(playerName, userdata);
         return userdata;
     }

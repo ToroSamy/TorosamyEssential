@@ -5,6 +5,8 @@ economy:
   currency-symbol: $
   # 经济排行时间间隔(s)
   balance-top-during: 300
+  # 已存在其它经济插件时, 是否以最高优先级接管 Vault 经济服务
+  take-over: false
 
 louis:
   economy-enable: true

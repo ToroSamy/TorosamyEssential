@@ -48,7 +48,7 @@ public class EconomyCommand {
         }
 
         if (!EconomyTop.tryStartUpdate()) {
-            sender.sendMessage(MessageUtil.format(ConfigUtil.langConfig.balanceTopUpdating));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopUpdating));
             return;
         }
 
@@ -68,7 +68,7 @@ public class EconomyCommand {
     private void displayBalanceTop(CommandSender sender, Integer pageNumber) {
         List<EconomyTop> topList = EconomyTop.getTopList();
         if (topList.isEmpty()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopUpdating));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopEmpty));
             return;
         }
 
@@ -220,15 +220,14 @@ public class EconomyCommand {
             return;
         }
 
+        // 收款人允许离线, 只有在线时才需要单独发提示
         Player receiver = Bukkit.getPlayer(playerName);
-
-        if (receiver == null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
-            return;
-        }
         
-        if (economy.getBalance(playerName) + amount > ConfigUtil.mainConfig.economy.maxAmount) {
-            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyMaxLimit, receiver, amount));
+        // 用 BigDecimal 精确比较, 避免 double 相加在边界值上误判
+        BigDecimal receiverBalance = EssentialAPI.getUserdata(playerName).getMoney();
+
+        if (receiverBalance.add(BigDecimal.valueOf(amount)).compareTo(economy.getMaxAmount()) > 0) {
+            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyMaxLimit, playerName, amount));
             return;
         }
         
@@ -240,13 +239,30 @@ public class EconomyCommand {
         
         EconomyResponse depositResponse = economy.depositPlayer(playerName, amount);
         if (depositResponse.type == EconomyResponse.ResponseType.FAILURE) {
+            // 入账失败时把钱退回付款方, 避免金额凭空消失
+            economy.depositPlayer(player.getName(), amount);
+
             player.sendMessage(InfoUtil.economyMessage(depositResponse.errorMessage, player, amount));
             return;
         }
 
-        player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyPay, receiver, amount));
+        String payMessage = ConfigUtil.langConfig.economyPay
+                .replace("%player_name%", playerName)
+                .replace("%amount%", economy.format(amount))
+                .replace("%now_amount%", economy.format(economy.getBalance(player.getName())));
 
-        receiver.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyReceive, player, amount));
+        player.sendMessage(MessageUtil.component(payMessage));
+
+        if (receiver == null) {
+            return;
+        }
+
+        String receiveMessage = ConfigUtil.langConfig.economyReceive
+                .replace("%player_name%", player.getName())
+                .replace("%amount%", economy.format(amount))
+                .replace("%now_amount%", economy.format(economy.getBalance(playerName)));
+
+        receiver.sendMessage(MessageUtil.component(receiveMessage));
     }
 
 

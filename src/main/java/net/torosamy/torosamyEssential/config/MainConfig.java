@@ -14,6 +14,7 @@ public class MainConfig implements IConfigManage {
         public double maxAmount;
         public String currencySymbol;
         public Integer balanceTopDuring;
+        public boolean takeOver;
     }
     public CommandEconomy repair = new CommandEconomy();
     public CommandEconomy suicide = new CommandEconomy();

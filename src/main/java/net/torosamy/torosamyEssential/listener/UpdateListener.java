@@ -2,10 +2,11 @@ package net.torosamy.torosamyEssential.listener;
 
 
 import net.torosamy.torosamyCore.utils.MessageUtil;
-import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.DeathMessageUtil;
+import net.torosamy.torosamyEssential.utils.VanishUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.entity.Player;
@@ -13,12 +14,9 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
 
 import java.net.InetSocketAddress;
 import java.util.List;
-import java.util.stream.Stream;
 
 public class UpdateListener implements Listener {
     private static int maxOnline = 0;
@@ -39,15 +37,7 @@ public class UpdateListener implements Listener {
             userdata.addIp(address.getHostString());
         }
         
-        for (String it : EssentialAPI.getInvisiblePlayer()) {
-            Player op = Bukkit.getPlayer(it);
-            
-            if (op == null) {
-                continue;
-            }
-
-            player.hidePlayer(TorosamyEssential.instance, op);
-        }
+        VanishUtil.hideVanishedFrom(player);
 
         List<String> names = Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
         if (maxOnline >= names.size()) {
@@ -70,6 +60,9 @@ public class UpdateListener implements Listener {
         userdata.updateLastLogoutTime();
  
         userdata.save();
+
+        DeathMessageUtil.clear(e.getPlayer().getName());
+        VanishUtil.forget(e.getPlayer());
     }
 
 
@@ -104,19 +97,11 @@ public class UpdateListener implements Listener {
             return;
         }
 
-        if (!player.hasPermission("essentials.invisible")) {
+        if (!player.hasPermission(VanishUtil.COMMAND_PERMISSION)) {
             userdata.toggleInvisible();
             return;
         }
 
-        player.addPotionEffect(new PotionEffect(
-                PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 1, false, false
-        ), true);
-
-        for (Player online : Bukkit.getOnlinePlayers()) {
-            if (!online.equals(player)) {
-                online.hidePlayer(TorosamyEssential.instance, player);
-            }
-        }
+        VanishUtil.apply(player);
     }
 }

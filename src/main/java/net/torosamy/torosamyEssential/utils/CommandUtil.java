@@ -12,6 +12,7 @@ public class CommandUtil {
     public static final AnchorCommand ANCHOR_COMMAND = new AnchorCommand();
     public static final ArmorCommand ARMOR_COMMAND = new ArmorCommand();
     public static final ClearCommand CLEAR_COMMAND = new ClearCommand();
+    public static final DropCommand DROP_COMMAND = new DropCommand();
     public static final EconomyCommand ECONOMY_COMMAND = new EconomyCommand();
     public static final EnchantmentCommand ENCHANTMENT_COMMAND = new EnchantmentCommand();
     public static final EquipCommand EQUIP_COMMAND = new EquipCommand();
@@ -39,6 +40,7 @@ public class CommandUtil {
         commandManager.annotationParser.parse(ANCHOR_COMMAND);
         commandManager.annotationParser.parse(ARMOR_COMMAND);
         commandManager.annotationParser.parse(CLEAR_COMMAND);
+        commandManager.annotationParser.parse(DROP_COMMAND);
         commandManager.annotationParser.parse(ECONOMY_COMMAND);
         commandManager.annotationParser.parse(ENCHANTMENT_COMMAND);
         commandManager.annotationParser.parse(EQUIP_COMMAND);

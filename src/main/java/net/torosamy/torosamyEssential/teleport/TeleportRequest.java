@@ -78,6 +78,8 @@ public class TeleportRequest extends BaseRequest {
             return;
         }
 
+        // 这里的两次忽略校验是刻意保留的: 请求从发出到对方同意的这段时间里,
+        // 双方都可能在 Userdata 里把对方加入忽略名单, 因此实际传送前再确认一次。
         if (EssentialAPI.getUserdata(receiver).isIgnoredTeleport(sender.getName())) {
             receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportIgnored));
             return;
@@ -94,7 +96,7 @@ public class TeleportRequest extends BaseRequest {
             receiver.sendMessage(MessageUtil.component(sender, ConfigUtil.langConfig.teleportBeenIgnored));
             return;
         }
-        
+
         Player beenTeleported = tpHere ? receiver : sender;
         Location location = tpHere ? sender.getLocation() : receiver.getLocation();
 
