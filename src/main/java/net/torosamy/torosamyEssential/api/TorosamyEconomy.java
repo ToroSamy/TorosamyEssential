@@ -5,7 +5,11 @@ import net.milkbowl.vault.economy.EconomyResponse;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
+import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.math.BigDecimal;
 import java.text.DecimalFormat;
@@ -13,22 +17,26 @@ import java.text.DecimalFormatSymbols;
 import java.util.*;
 
 public class TorosamyEconomy extends AbstractEconomy {
-    private final TorosamyEssential plugin;
+    private static final ThreadLocal<DecimalFormat> FORMATTER = ThreadLocal.withInitial(
+            () -> new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.ENGLISH)));
 
-    private static final DecimalFormat FORMATTER = new DecimalFormat("#,##0.00", new DecimalFormatSymbols(Locale.ENGLISH));
-    
+    @Override
+    public String format(double amount) {
+        String symbol = ConfigUtil.mainConfig.economy.currencySymbol;
+        return (symbol == null ? "" : symbol) + FORMATTER.get().format(amount);
+    }
+
     private BigDecimal maxAmount = BigDecimal.valueOf(ConfigUtil.mainConfig.economy.maxAmount);
     
     private BigDecimal minAmount = BigDecimal.valueOf(ConfigUtil.mainConfig.economy.minAmount);
     
     
-    public TorosamyEconomy(TorosamyEssential plugin) {
-        this.plugin = plugin;
+    public TorosamyEconomy() {
     }
     
     @Override
     public boolean isEnabled() {
-        return plugin.isEnabled();
+        return TorosamyEssential.instance.isEnabled();
     }
 
     @Override
@@ -44,11 +52,6 @@ public class TorosamyEconomy extends AbstractEconomy {
     @Override
     public int fractionalDigits() {
         return -1;
-    }
-
-    @Override
-    public String format(double amount) {
-        return FORMATTER.format(amount);
     }
 
     @Override
@@ -236,41 +239,32 @@ public class TorosamyEconomy extends AbstractEconomy {
     public BigDecimal getMinAmount() {
         return minAmount;
     }
-    public static String getMessage(String text, double nowAmount, double amount) {
-        TorosamyEconomy economy = TorosamyEssential.economy;
 
-        return MessageUtil.format(text
-                .replace("%player_name%",ConfigUtil.langConfig.economySystemName)
-                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replace("%amount%",economy.format(amount))
-                .replace("%now_amount%",economy.format(nowAmount))
-        );
-    }
-    public static String getMessage(String text, String playerName, double amount) {
-        if (playerName == null) {
-            return MessageUtil.format(ConfigUtil.langConfig.playerNotFound);
+    // 返回: 是否执行接下来的操作
+    public boolean cost(@NonNull CommandSender sender, @NonNull String bypassPermission, boolean enable, double costAmount) {
+        if (sender instanceof ConsoleCommandSender) {
+            return true;
         }
-        TorosamyEconomy economy = TorosamyEssential.economy;
 
-        return MessageUtil.format(text
-                .replace("%player_name%",playerName)
-                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replace("%amount%",economy.format(amount))
-                .replace("%now_amount%",economy.format(economy.getBalance(playerName)))
-        );
-    }
+        if (!(sender instanceof Player player)) {
+            return false;
+        }
 
-    public static String getMessage(String text, Player player, double amount) {
-        TorosamyEconomy economy = TorosamyEssential.economy;
+        if(!enable || player.hasPermission(bypassPermission)) {
+            return true;
+        }
 
-        return MessageUtil.format(text
-                .replace("%player_name%",player.getName())
-                .replace("%min%",economy.format(ConfigUtil.mainConfig.economy.minAmount))
-                .replace("%max%",economy.format(ConfigUtil.mainConfig.economy.maxAmount))
-                .replace("%amount%",economy.format(amount))
-                .replace("%now_amount%",economy.format(economy.getBalance(player.getName())))
-        );
+        if (!has(player.getName(), costAmount)) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.economyDeficiency));
+            return false;
+        }
+
+        EconomyResponse response = withdrawPlayer(player.getName(), costAmount);
+        if (response.type == EconomyResponse.ResponseType.FAILURE) {
+            player.sendMessage(InfoUtil.economyMessage(response.errorMessage, player, costAmount));
+            return false;
+        }
+        player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyCost, player.getName(), costAmount));
+        return true;
     }
 }

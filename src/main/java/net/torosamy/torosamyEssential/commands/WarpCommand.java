@@ -5,9 +5,7 @@ import net.torosamy.torosamyCore.config.ConfigFile;
 import net.torosamy.torosamyCore.teleport.TeleportTask;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
-import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
-import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -80,10 +78,7 @@ public class WarpCommand {
             return;
         }
 
-
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, warps.get(warpName))) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-        }
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, warps.get(warpName));
     }
 
     public void load() {

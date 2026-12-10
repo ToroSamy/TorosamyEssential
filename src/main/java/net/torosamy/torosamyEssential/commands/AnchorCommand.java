@@ -9,11 +9,24 @@ import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
 
-public class FixedRespawnCommand {
-    @Command(value = "respawn point toggle")
-    @Permission("essentials.respawn.point")
+public class AnchorCommand {
+    @Command(value = "anchor login toggle")
+    @Permission("essentials.anchor.login")
+    @CommandDescription("切换固定上线位置")
+    public void login(Player player) {
+        Userdata userdata = EssentialAPI.getUserdata(player);
+
+        if (userdata.toggleTpLogin()) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.tpLogin));
+            return;
+        }
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.neverTpLogin));
+    }
+
+    @Command(value = "anchor respawn toggle")
+    @Permission("essentials.anchor.respawn")
     @CommandDescription("切换固定复活位置")
-    public void toggleTpLogin(Player player) {
+    public void respawn(Player player) {
         Userdata userdata = EssentialAPI.getUserdata(player);
 
         if (userdata.toggleRespawnPoint()) {

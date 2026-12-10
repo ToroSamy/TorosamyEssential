@@ -1,14 +1,13 @@
 reload-message: "&b[服务器娘]&a插件 &eTorosamyEssential &a重载成功喵~"
-self-error: "&b[服务器娘]&c您当前进行的操作禁止与自己交互"
+self-error: "&b[服务器娘]&c当前进行的操作禁止与自己交互"
 page-error: "&b[服务器娘]&c输入的页码有误"
 player-not-found: "&b[服务器娘]&c未查询到对应的玩家"
-teleport-request-not-found: "&b[服务器娘]&c没有找到对应的传送请求"
-home-not-found: "&b[服务器娘]&c未查询到对应的家名"
 warp-not-found: "&b[服务器娘]&c未查询到对应的传送点"
 load-userdatas-message: "&b[服务器娘]&a插件 &eTorosamyEssential &a成功加载 &e%amount% &a个玩家数据喵~"
-amount-error: "&b[服务器娘]&c您输入的数量有问题"
+amount-error: "&b[服务器娘]&c输入的数量有问题"
 world-not-found: "&b[服务器娘]&c未查找到对应的相应的世界"
 economy-system-name: "服务器娘"
+invalid-name: "&b[服务器娘]&c操作因输入的名字不合法而被拒绝执行"
 
 economy-min-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的积分最低为: &e%min%"
 economy-max-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的积分最大为: &e%max%"
@@ -26,13 +25,16 @@ economy-receive: "&b[服务器娘]&a成功收到玩家 &e%player_name% &a的 &e%
 
 economy-bank-not-support: "&b[服务器娘]&c插件 &eTorosamyEssential &c暂且不支持银行功能"
 economy-bal: "&b[服务器娘]&a玩家 &e%player_name% &a当前积分: &e%now_amount%"
-economy-cost: "&b[服务器娘]&a本次操作消耗 &e%cost% &a积分。您目前积分: &e%now_amount%"
+economy-cost: "&b[服务器娘]&a本次操作消耗 &e%amount% &a积分, 目前积分: &e%now_amount%"
 
 worth-not-set: "&b[服务器娘]&c该物品没有设置对应的系统收购价格"
 
 item-more-lost: "&b[服务器娘]&c玩家 &e%player_name%&c 背包已满. 剩余 &e%amount%&c 个&c%item%&c 物品丢失"
 item-more-drop: "&b[服务器娘]&c玩家 &e%player_name%&c 背包已满. 剩余 &e%amount%&c 个&c%item%&c 物品生成脚下"
 item-material-unknown: "&b[服务器娘]&c未找到 &e%item% &c对应的物品"
+item-take-failed: "&b[服务器娘]&c取走物品失败, 玩家背包内没有足够的 &e%item%"
+spawner-item-error: "&b[服务器娘]&c生成刷怪笼物品失败, 请联系管理员"
+entity-not-spawnable: "&b[服务器娘]&c实体 &e%entity% &c无法用于生成刷怪笼"
 give-player-item: "&b[服务器娘]&a将 &e%amount%&a 个 &e%item%&a 放入玩家 &e%player_name% &a的背包"
 clear-player-item: "&b[服务器娘]&a从玩家 &e%player_name%&a 的背包取走 &e%amount%&a 个 &e%item%&a 物品"
 clear-player-bag: "&b[服务器娘]&a从 &e%player_name%&a 的背包清除了 &e%amount%&a 个物品"
@@ -49,14 +51,12 @@ balance-top-entry: "&e%rank%. &f%player_name% &7: &6%amount%"
 burn-successful: "&b[服务器娘]&a您点燃了目标玩家，持续 &e%s% &a秒"
 nuke-successful: "&b[服务器娘]&a核爆预警"
 suicide-successful: "&a玩家 &e%player_name% &a患上了玉玉症"
-repair-successful: "&b[服务器娘]&a成功修复 &e%amount% &a件物品, 共消耗: &e%cost% &a积分"
 feed-success: "&b[服务器娘]&a成功将玩家 &e%player_name% &a的饥饿度设置为 &e%food%&a, 饱和度设置为 &e%saturation%"
 heal-success: "&b[服务器娘]&a成功恢复玩家 &e%player_name% &a的生命值、饥饿度并清除了药水效果"
 add-feed-success: "&b[服务器娘]&a成功为玩家 &e%player_name% &a增加 &e%food% &a点饥饿度、&e%saturation% &a点饱和度"
 trash-title: "&c&l▶ 垃圾处理箱 ◀"
 
-fly-set-enable: "&b[服务器娘]&a成功 &e开启 &a您的飞行"
-fly-set-disable: "&b[服务器娘]&a成功 &e关闭 &a您的飞行"
+
 fly-enable: "&b[服务器娘]&a成功 &e开启 &a玩家 &e%player_name% &a的飞行"
 fly-disable: "&b[服务器娘]&a成功 &e关闭 &a玩家 &e%player_name% &a的飞行"
 
@@ -77,13 +77,12 @@ warp-not-set-any: "&b[服务器娘]&c目前没有设置过任何一个传送点"
 spawn-not-set-any: "&b[服务器娘]&c目前没有设置过主城传送点"
 spawn-set-successful: "&b[服务器娘]&a成功设置当前位置为主城传送点"
 
+home-not-found: "&b[服务器娘]&c未查询到对应的家名"
 home-not-set-any: "&b[服务器娘]&c您还没有设置过任何一个位置作为家"
 home-set-max-limit: "&b[服务器娘]&c您不被允许设置更多的家"
 home-set-success: "&b[服务器娘]&a成功设置家 &e%home_name%&a 为当前位置"
 home-delete-success: "&b[服务器娘]&a家 &e%home_name%&a 已被成功删除"
 home-lookup-all-names: "&b[服务器娘]&a您当前拥有的家: &e %holder%"
-
-teleport-task-unsafe: "&b[服务器娘]&c传送失败! 传送地点不安全"
 
 
 auto-accept-teleport: "&b[服务器娘]&a成功开启自动同意其他玩家的传送请求"
@@ -104,6 +103,7 @@ teleport-never-silence: "&b[服务器娘]&a已允许接收除管理员外的传�
 teleport-sender-silence: "&b[服务器娘]&a该玩家已设置不再接收外界的任何传送请求"
 teleport-self-silence: "&b[服务器娘]&a您已设置不再接收外界的任何传送请求"
 
+teleport-request-not-found: "&b[服务器娘]&c没有找到对应的传送请求"
 teleport-request-repeat: "&b[服务器娘]&c因传送请求重复而执行失败"
 teleport-sender-tpa-message: "&b[服务器娘]&a向玩家 &e%player_name% &a发起传送请求将于 &e%expired%&a 秒后自动取消"
 teleport-sender-tpa-cancel-message: "&b[服务器娘]&a输入 &e/tpacancel %player_name% &a取消请求"
@@ -133,8 +133,7 @@ teleport-receiver-tpahere-tpdeny-message: "&b[服务器娘]&a输入 &e/tpdeny &a
 teleport-receiver-tpahere-tpdeny-hover: "&e点击拒绝传送请求"
 teleport-receiver-tpahere-tpdeny-command: "/tpdeny"
 
-#tes: "&b[服务器娘]&a听见你说"
-#never-tes: "&b[服务器娘]&a外战看滔博"
+
 last-login: "&b[服务器娘]&a上次登录: &e%time%&a"
 last-logout: "&b[服务器娘]&a上次退出: &e%time%&a"
 seen-ip: "&b[服务器娘]&a玩家 &e%player_name% &a登录过的 IP (&e%amount%&a): &e%holder%"

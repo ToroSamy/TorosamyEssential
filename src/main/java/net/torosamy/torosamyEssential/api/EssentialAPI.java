@@ -1,5 +1,6 @@
 package net.torosamy.torosamyEssential.api;
 
+import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
@@ -19,7 +20,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 public class EssentialAPI {
-    public static final HashMap<String, String> DeathMessage = new HashMap<>();
+    public static final HashMap<String, Component> DeathMessage = new HashMap<>();
 
     private static final ConcurrentHashMap<String, Userdata> userdatas = new ConcurrentHashMap<>();
     

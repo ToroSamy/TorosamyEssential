@@ -3,11 +3,11 @@ package net.torosamy.torosamyEssential.commands;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Material;
 import org.bukkit.command.CommandSender;
 import org.bukkit.enchantments.Enchantment;
 import org.bukkit.entity.Player;
-import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.ItemMeta;
 import org.incendo.cloud.annotations.*;
@@ -15,7 +15,6 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -68,11 +67,9 @@ public class EnchantmentCommand {
         
         item.setItemMeta(meta);
 
+
         if (message) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentGive
-                    .replace("%player_name%", player.getName())
-                    .replace("%type%", enchantmentName)
-            ));
+            sender.sendMessage(InfoUtil.enchantMessage(ConfigUtil.langConfig.enchantmentGive, player.getName(), enchantmentName));
         }
     }
 
@@ -91,10 +88,7 @@ public class EnchantmentCommand {
             return;
         }
 
-
-
         ItemStack item = player.getEquipment().getItemInMainHand();
-
         if (item.getType() == Material.AIR) {
             return;
         }
@@ -110,16 +104,11 @@ public class EnchantmentCommand {
         
         if ("all".equals(enchantmentName)) {
             meta.removeEnchantments();
-            
+
             if (message) {
-                sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentClear
-                        .replace("%player_name%", player.getName())
-                        .replace("%type%", enchantmentName)
-                ));
+                sender.sendMessage(InfoUtil.enchantMessage(ConfigUtil.langConfig.enchantmentClear, player.getName(), enchantmentName));
             }
-            
             item.setItemMeta(meta);
-            
             return;
         }
 
@@ -130,31 +119,20 @@ public class EnchantmentCommand {
             return;
         }
 
-
-
         meta.removeEnchant(enchantment);
 
         item.setItemMeta(meta);
-        
-        
         item.removeEnchantment(enchantment);
 
         if (message) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.enchantmentClear
-                    .replace("%player_name%", player.getName())
-                    .replace("%type%", enchantmentName)
-            ));
+            sender.sendMessage(InfoUtil.enchantMessage(ConfigUtil.langConfig.enchantmentClear, player.getName(), enchantmentName));
         }
     }
 
     @Suggestions("enchantment")
     public List<String> type(CommandContext<CommandSender> context, CommandInput input) {
-        List<String> result = new ArrayList<>();
-        
-        Arrays.stream(Enchantment.values()).forEach(
-                it->result.add(it.getKey().getKey())
-        );
-        
-        return result;
+        return Arrays.stream(Enchantment.values())
+                .map(it -> it.getKey().getKey())
+                .toList();
     }
 }

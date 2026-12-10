@@ -7,6 +7,7 @@ import java.util.List;
 public class LangConfig implements IConfigManage {
     public String reloadMessage;
     public String trashTitle;
+    public String invalidName;
     public String pageError;
     public String selfError;
     public String playerNotFound;
@@ -49,12 +50,9 @@ public class LangConfig implements IConfigManage {
     public String burnSuccessful;
     public String nukeSuccessful;
     public String suicideSuccessful;
-    public String repairSuccessful;
     public String feedSuccess;
     public String healSuccess;
     public String addFeedSuccess;
-    public String flySetEnable;
-    public String flySetDisable;
     public String flyEnable;
     public String flyDisable;
     public String forceEquipSuccessful;
@@ -76,6 +74,9 @@ public class LangConfig implements IConfigManage {
     public String clearPlayerBag;
     public String itemMoreLost;
     public String itemMoreDrop;
+    public String itemTakeFailed;
+    public String spawnerItemError;
+    public String entityNotSpawnable;
     public String autoAcceptTeleport;
     public String neverAutoAcceptTeleport;
     public String worthNotSet;
@@ -87,7 +88,6 @@ public class LangConfig implements IConfigManage {
     public String lastLogout;
     public String seenIp;
     public String seenIpHeader;
-    public String teleportTaskUnsafe;
     
     public String burnHer;
     public String louis;

@@ -1,64 +1,70 @@
 economy:
   min-amount: 0.0
-  max-amount: 9.9999999E7
+  max-amount: 1000000000.0
   # 货币符号
   currency-symbol: $
   # 经济排行时间间隔(s)
   baltop-during: 300
 
+louis:
+  economy-enable: true
+  economy-bypass-permission: essentials.louis.bypass.economy
+  economy-amount: 1000.0
+suicide:
+  economy-enable: true
+  economy-bypass-permission: essentials.suicide.bypass.economy
+  economy-amount: 1000.0
+feed:
+  economy-enable: true
+  economy-bypass-permission: essentials.feed.bypass.economy
+  economy-amount: 1000.0
+heal:
+  economy-enable: true
+  economy-bypass-permission: essentials.heal.bypass.economy
+  economy-amount: 1000.0
 repair:
-  economy:
-    enable: true
-    bypass-permission: essentials.repair.bypass.economy
-    amount: 1000.0
+  economy-enable: true
+  economy-bypass-permission: essentials.repair.bypass.economy
+  economy-amount: 1000.0
 
-ball-speed: 2.0
+teleport:
+  teleport-wait-seconds: 3
+  request-valid-duration: 120
 
 home:
   default-amount: 3
   max-amount: 10
   amount-permission: essentials.home.amount.<amount>
 
-teleport:
-  cooldown: 3
-teleport-request:
-  valid-duration: 120
+tp-login:
+  default-enable: true
+  enable: false
+  location:
+    world: lobby
+    x: 210.5
+    y: 9.0
+    z: 38.5
+    yaw: -177.5
+    pitch: 1.5
+respawn-point:
+  default-enable: true
+  enable: true
+  location:
+    world: lobby
+    x: 210.5
+    y: 9.0
+    z: 38.5
+    yaw: -177.5
+    pitch: 1.5
+spawn:
+  world: lobby
+  x: 210.5
+  y: 9.0
+  z: 38.5
+  yaw: -177.5
+  pitch: 1.5
 
-louis:
-  economy:
-    enable: true
-    bypass-permission: essentials.louis.bypass.economy
-    amount: 1000.0
-
-
-suicide:
-  economy:
-    enable: true
-    bypass-permission: essentials.suicide.bypass.economy
-    amount: 1000.0
-
-
-say:
-  - '<gradient:aqua:green:aqua>[后台][龙猫]: %message%'
-
-suicide-bomb-power: 10
-suicide-bomb-reason:
-  - '&b[服务器娘]&a玩家 &e%player_name%&a: "真主至上!!"'
-  - '&b[服务器娘]&a玩家 &e%player_name%&a: "神风特攻, 出击!!!"'
-  - '&b[服务器娘]&a玩家 &e%player_name%&a: "Made, 地球Online 跟你爆了"'
-feed:
-  economy:
-    enable: true
-    bypass-permission: essentials.feed.bypass.economy
-    amount: 1000.0
-
-
-heal:
-  economy:
-    enable: true
-    bypass-permission: essentials.heal.bypass.economy
-    amount: 1000.0
-
+ball-speed: 2.0
 
 give-more-item-drop-ground: true
 
@@ -72,33 +78,10 @@ clean-drops-enable: false
 clean-drops-seconds: 300
 clean-drops-remind-seconds: 30
 
-tp-login:
-  default-enable: true
-  enable: false
-  location:
-    world: lobby
-    x: 210.5
-    y: 9.0
-    z: 38.5
-    yaw: -177.5
-    pitch: 1.5
-
-respawn-point:
-  default-enable: true
-  enable: true
-  location:
-    world: lobby
-    x: 210.5
-    y: 9.0
-    z: 38.5
-    yaw: -177.5
-    pitch: 1.5
-
-
-spawn:
-  world: lobby
-  x: 210.5
-  y: 9.0
-  z: 38.5
-  yaw: -177.5
-  pitch: 1.5
+suicide-bomb-power: 10
+suicide-bomb-reason:
+  - '&b[服务器娘]&a玩家 &e%player_name%&a: "真主至上!!"'
+  - '&b[服务器娘]&a玩家 &e%player_name%&a: "神风特攻, 出击!!!"'
+  - '&b[服务器娘]&a玩家 &e%player_name%&a: "Made, 地球Online 跟你爆了"'
+say:
+  - '<gradient:aqua:green:aqua>[后台][龙猫]: %message%'

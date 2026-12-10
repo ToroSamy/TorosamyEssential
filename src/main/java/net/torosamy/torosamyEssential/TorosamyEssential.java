@@ -26,7 +26,7 @@ public final class TorosamyEssential extends JavaPlugin {
         ConfigUtil.reloadConfig();
         
         
-        economy = new TorosamyEconomy(this);
+        economy = new TorosamyEconomy();
         getServer().getServicesManager().register(Economy.class, economy, this, ServicePriority.Normal);
         
         CommandUtil.registerCommand();

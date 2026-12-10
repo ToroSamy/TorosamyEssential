@@ -1,6 +1,7 @@
 package net.torosamy.torosamyEssential.listener;
 
 
+import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
@@ -12,6 +13,8 @@ import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
+import org.bukkit.potion.PotionEffect;
+import org.bukkit.potion.PotionEffectType;
 
 import java.net.InetSocketAddress;
 
@@ -23,11 +26,11 @@ public class UpdateListener implements Listener {
         Userdata userdata = EssentialAPI.getUserdata(player);
         
         setLoginLocation(event, userdata);
-        
+        restoreInvisible(player, userdata);
+
         userdata.updateLastLoginTime();
 
         InetSocketAddress address = player.getAddress();
-        
         if (address != null) {
             userdata.addIp(address.getHostString());
         }
@@ -79,6 +82,27 @@ public class UpdateListener implements Listener {
 
         if (location != null && location.getWorld() != null) {
             player.teleport(location);
+        }
+    }
+
+    private void restoreInvisible(Player player, Userdata userdata) {
+        if (!userdata.isInvisible()) {
+            return;
+        }
+
+        if (!player.hasPermission("essentials.invisible")) {
+            userdata.toggleInvisible();
+            return;
+        }
+
+        player.addPotionEffect(new PotionEffect(
+                PotionEffectType.INVISIBILITY, Integer.MAX_VALUE, 1, false, false
+        ), true);
+
+        for (Player online : Bukkit.getOnlinePlayers()) {
+            if (!online.equals(player)) {
+                online.hidePlayer(TorosamyEssential.instance, player);
+            }
         }
     }
 }

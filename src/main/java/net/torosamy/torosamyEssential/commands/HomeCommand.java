@@ -1,6 +1,5 @@
 package net.torosamy.torosamyEssential.commands;
 
-import net.torosamy.torosamyCore.config.Config;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
@@ -34,9 +33,7 @@ public class HomeCommand {
         
         Location home = userdata.getDefaultHome();
 
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, home)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-        }
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, home);
     }
 
     @Command(value = "delhome")
@@ -81,9 +78,7 @@ public class HomeCommand {
 
         Location location = userdata.getHome(home);
 
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, location)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-        }
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, location);
     }
 
     @Command(value = "homes")
@@ -115,8 +110,7 @@ public class HomeCommand {
     @CommandDescription("设置当前位置为指定的家")
     public void setHome(Player player, @Argument("home") String homeName) {
         if (homeName.contains(".")) {
-            //TODO 加消息
-//            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
             return;
         }
 

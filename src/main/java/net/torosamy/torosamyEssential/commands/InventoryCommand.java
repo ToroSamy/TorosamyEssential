@@ -12,8 +12,7 @@ import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
 
 public class InventoryCommand {
-
-    @Command(value = "ec")
+    @Command(value = "ec|enderchest")
     @Permission("essentials.enderchest")
     @CommandDescription("打开玩家自己的末影箱")
     public void openEnderChest(Player player) {
@@ -21,7 +20,7 @@ public class InventoryCommand {
     }
 
 
-    @Command(value = "ec <player>")
+    @Command(value = "ec|enderchest <player>")
     @Permission("essentials.enderchest.other")
     @CommandDescription("打开指定玩家的末影箱")
     public void openOtherEnderChest(Player sender, @Argument("player") Player target) {
@@ -34,11 +33,10 @@ public class InventoryCommand {
     }
 
 
-    @Command(value = "inv <player>")
+    @Command(value = "inv|inventory <player>")
     @Permission("essentials.inventory.other")
     @CommandDescription("打开并查看指定玩家的背包")
     public void openOtherInventory(Player sender, @Argument("player") Player target) {
-
         if (target == null || !target.isOnline()) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
             return;
@@ -63,14 +61,14 @@ public class InventoryCommand {
     }
 
     
-    @Command(value = "wb")
+    @Command(value = "wb|workbench")
     @Permission("essentials.workbench")
     @CommandDescription("为自己打开一个工作台")
     public void openWorkbenchSelf(Player player) {
         openWorkbench(player, player);
     }
 
-    @Command(value = "wb <player>")
+    @Command(value = "wb|workbench <player>")
     @Permission("essentials.workbench.other")
     @CommandDescription("为玩家打开一个工作台")
     public void openWorkbench(CommandSender commandSender, @Argument("player") Player target) {

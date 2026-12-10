@@ -1,5 +1,6 @@
 package net.torosamy.torosamyEssential.listener;
 
+import net.torosamy.torosamyEssential.commands.FunnyCommand;
 import org.bukkit.entity.EntityType;
 import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
@@ -8,7 +9,6 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.entity.EntityDeathEvent;
 import org.bukkit.event.entity.EntityPotionEffectEvent;
 
-import static net.torosamy.torosamyEssential.commands.DamnCommand.WITCH_TRIAL_TAG;
 
 public class BurnHerListener implements Listener {
     @EventHandler
@@ -17,7 +17,7 @@ public class BurnHerListener implements Listener {
             return;
         }
 
-        if (!event.getEntity().getScoreboardTags().contains(WITCH_TRIAL_TAG)) {
+        if (!event.getEntity().getScoreboardTags().contains(FunnyCommand.WITCH_TRIAL_TAG)) {
             return;
         }
         
@@ -25,7 +25,7 @@ public class BurnHerListener implements Listener {
 
         event.setDroppedExp(0);
 
-        event.getEntity().removeScoreboardTag(WITCH_TRIAL_TAG);
+        event.getEntity().removeScoreboardTag(FunnyCommand.WITCH_TRIAL_TAG);
     }
 
     @EventHandler
@@ -34,7 +34,7 @@ public class BurnHerListener implements Listener {
             return;
         }
 
-        if (!event.getEntity().getScoreboardTags().contains(WITCH_TRIAL_TAG)) {
+        if (!event.getEntity().getScoreboardTags().contains(FunnyCommand.WITCH_TRIAL_TAG)) {
             return;
         }
 
@@ -47,7 +47,7 @@ public class BurnHerListener implements Listener {
             return;
         }
 
-        if (!event.getEntity().getScoreboardTags().contains(WITCH_TRIAL_TAG)) {
+        if (!event.getEntity().getScoreboardTags().contains(FunnyCommand.WITCH_TRIAL_TAG)) {
             return;
         }
         

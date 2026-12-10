@@ -1,4 +1,5 @@
 package net.torosamy.torosamyEssential.listener;
+import net.kyori.adventure.text.Component;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -17,12 +18,13 @@ public class DeathListener implements Listener {
         Userdata userdata = EssentialAPI.getUserdata(player);
         userdata.setLastLocation(player.getLocation());
         
-        String message = EssentialAPI.DeathMessage.get(player.getName());
-        if (message == null || message.isEmpty()) {
+        Component message = EssentialAPI.DeathMessage.get(player.getName());
+        if (message == null) {
             return;
         }
         EssentialAPI.DeathMessage.remove(player.getName());
-        event.setDeathMessage(message);
+
+        event.deathMessage(message);
     }
 
     @EventHandler

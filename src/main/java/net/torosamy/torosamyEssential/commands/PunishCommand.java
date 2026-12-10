@@ -1,6 +1,9 @@
 package net.torosamy.torosamyEssential.commands;
 
 import net.torosamy.torosamyCore.utils.MessageUtil;
+import net.torosamy.torosamyEssential.TorosamyEssential;
+import net.torosamy.torosamyEssential.api.EssentialAPI;
+import net.torosamy.torosamyEssential.config.MainConfig;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Location;
 import org.bukkit.Particle;
@@ -11,6 +14,24 @@ import org.bukkit.entity.*;
 import org.incendo.cloud.annotations.*;
 
 public class PunishCommand {
+    @Command(value = "suicide")
+    @Permission("essentials.suicide")
+    @CommandDescription("自杀")
+    public void suicideCommand(Player player) {
+        MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.suicide;
+
+        if (!TorosamyEssential.economy.cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+            return;
+        }
+
+        suicide(player);
+    }
+    private void suicide(Player player) {
+        EssentialAPI.DeathMessage.put(player.getName(), MessageUtil.component(player, ConfigUtil.langConfig.suicideSuccessful));
+
+        player.setHealth(0);
+    }
+
     @Command(value = "burn <player> <seconds>")
     @Permission("essentials.burn")
     @CommandDescription("点燃目标玩家指定秒数")

@@ -1,7 +1,7 @@
 package net.torosamy.torosamyEssential.commands;
 
-import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.GameMode;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
@@ -62,13 +62,7 @@ public class GameModeCommand {
     private void changeGameMode(CommandSender sender, Player target, GameMode mode) {
         target.setGameMode(mode);
 
-        String message = MessageUtil.format(target, ConfigUtil.langConfig.gamemodeSet.replace("%mode%", gamemodeName(mode)));
-
-        sender.sendMessage(message);
-
-        if (!sender.getName().equals(target.getName())) {
-            target.sendMessage(message);
-        }
+        InfoUtil.sendSameMessage(sender, target, ConfigUtil.langConfig.gamemodeSet.replace("%mode%", gamemodeName(mode)));
     }
 
     private String gamemodeName(GameMode mode) {

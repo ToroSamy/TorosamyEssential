@@ -8,7 +8,6 @@ import org.bukkit.Material;
 import org.bukkit.block.CreatureSpawner;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.*;
-import org.bukkit.inventory.EntityEquipment;
 import org.bukkit.inventory.ItemStack;
 import org.bukkit.inventory.meta.BlockStateMeta;
 import org.bukkit.util.Vector;
@@ -17,7 +16,6 @@ import org.incendo.cloud.annotations.suggestion.Suggestions;
 import org.incendo.cloud.context.CommandContext;
 import org.incendo.cloud.context.CommandInput;
 
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -82,7 +80,8 @@ public class ItemCommand {
 
         List<String> scripts = List.of("[item] [take] " + itemName.toUpperCase() + " " + amount);
         if (!TorosamyCoreAPI.runScripts(player, scripts)) {
-            // TODO 加提示信息
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.itemTakeFailed
+                    .replace("%item%", material.name())));
             return;
         }
 
@@ -227,19 +226,20 @@ public class ItemCommand {
         ItemStack itemStack = new ItemStack(Material.SPAWNER, amount);
 
         if (itemStack.getItemMeta() == null || !(itemStack.getItemMeta() instanceof BlockStateMeta blockStateMeta)) {
-            //TODO lang.yml加消息
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.spawnerItemError));
             return;
         }
 
         if (!(blockStateMeta.getBlockState() instanceof CreatureSpawner spawner)) {
-            //TODO lang.yml加消息
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.spawnerItemError));
             return;
         }
 
         EntityType type = EntityType.valueOf(typeName.toLowerCase());
 
         if (!type.isSpawnable()) {
-            //TODO lang.yml加消息
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.entityNotSpawnable
+                    .replace("%entity%", typeName)));
             return;
         }
 

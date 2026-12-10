@@ -29,8 +29,6 @@ public class SpawnCommand {
             return;
         }
 
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, ConfigUtil.mainConfig.spawn)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-        }
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.spawn);
     }
 }

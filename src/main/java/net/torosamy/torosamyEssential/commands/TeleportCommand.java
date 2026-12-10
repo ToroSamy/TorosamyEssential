@@ -2,123 +2,17 @@ package net.torosamy.torosamyEssential.commands;
 
 import net.torosamy.torosamyCore.request.RequestManager;
 import net.torosamy.torosamyCore.utils.MessageUtil;
-import net.torosamy.torosamyEssential.TorosamyEssential;
+import net.torosamy.torosamyCore.teleport.TeleportTask;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
-import net.torosamy.torosamyCore.teleport.TeleportTask;
-import net.torosamy.torosamyEssential.scheduler.TimeStopTask;
 import net.torosamy.torosamyEssential.teleport.TeleportRequest;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
-import org.bukkit.FluidCollisionMode;
 import org.bukkit.Location;
-import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
-import org.bukkit.potion.PotionEffect;
-import org.bukkit.potion.PotionEffectType;
-import org.bukkit.util.RayTraceResult;
-import org.bukkit.util.Vector;
 import org.incendo.cloud.annotations.*;
 
 public class TeleportCommand {
-    @Command(value = "chrono-stasis <player> <seconds>")
-    @Permission("essentials.chrono.stasis")
-    @CommandDescription("时停一名玩家")
-    public void timeStop(CommandSender sender, @Argument("player") Player target, @Argument("seconds") Integer seconds) {
-        if (!target.isOnline()) {
-            return;
-        }
-        
-        if (seconds < 1) {
-            return;
-        }
-        Location oldLocation = target.getLocation();
-
-        target.addPotionEffect(new PotionEffect(
-                PotionEffectType.WEAKNESS,
-                seconds * 20,
-                255,
-                false,
-                false
-        ));
-
-        target.addPotionEffect(new PotionEffect(
-                PotionEffectType.SLOWNESS,
-                seconds * 20,
-                255,
-                false,
-                false
-        ));
-        
-        target.addPotionEffect(new PotionEffect(
-                PotionEffectType.JUMP_BOOST,
-                seconds * 20,
-                250,
-                false,
-                false
-        ));
-        
-        new TimeStopTask(target, seconds, oldLocation).runTaskTimer(
-                TorosamyEssential.instance, 5L, 10L
-        );
-    }
-    
-    
-    @Command(value = "space-exchange <user> <target>")
-    @Permission("essentials.space.exchange")
-    @CommandDescription("与指定玩家交换位置")
-    public void consoleSpaceExchange(CommandSender sender, @Argument("user") Player user, @Argument("target") Player target) {
-        if (user.getName().equals(target.getName())) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
-            return;
-        }
-
-        if (!user.isOnline() || !target.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
-            return;
-        }
-
-        Location targetLocation = target.getLocation();
-        
-        Location myLocation = user.getLocation();
-
-        target.teleport(myLocation);
-        user.teleport(targetLocation);
-    }
-    
-    
-    @Command(value = "blink <player> <distance>")
-    @Permission("essentials.blink")
-    @CommandDescription("使玩家向前闪现一段距离")
-    public void blinkOther(CommandSender sender, @Argument("player") Player target, @Argument("distance") Integer distance) {
-        if (!target.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
-            return;
-        }
-
-        if (distance <= 0) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
-            return;
-        }
-
-        Location startLoc = target.getEyeLocation();
-        Vector direction = startLoc.getDirection();
-
-        RayTraceResult rayTrace = target.getWorld().rayTraceBlocks(startLoc, direction, distance, FluidCollisionMode.NEVER);
-
-        Location targetLoc = rayTrace == null ?
-                startLoc.clone().add(direction.multiply(distance)) :
-                rayTrace.getHitPosition().toLocation(target.getWorld()).add(direction.clone().multiply(-0.2));
-
-
-        targetLoc.setY(targetLoc.getY() - target.getEyeHeight());
-
-        targetLoc.setYaw(startLoc.getYaw());
-        targetLoc.setPitch(startLoc.getPitch());
-
-        target.teleport(targetLoc);
-    }
-    
     @Command(value = "tpa <player>")
     @Permission("essentials.tpa")
     @CommandDescription("请求传送到玩家位置")
@@ -324,15 +218,8 @@ public class TeleportCommand {
     @CommandDescription("传送回上一个传送点")
     public void back(Player player) {
         Location lastLocation = EssentialAPI.getUserdata(player).getLastLocation();
-        
-        if (lastLocation == null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-            return;
-        }
-        
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, player, lastLocation)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-        }
+
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, lastLocation);
     }
 
     @Command(value = "tphere <player>")

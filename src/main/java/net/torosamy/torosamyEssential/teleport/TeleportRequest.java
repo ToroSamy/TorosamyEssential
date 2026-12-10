@@ -17,7 +17,7 @@ public class TeleportRequest extends BaseRequest {
     private final boolean tpHere;
     
     public TeleportRequest(Player sender, Player receiver, boolean tpHere) {
-        super(sender, receiver, ConfigUtil.mainConfig.teleportRequest.validDuration);
+        super(sender, receiver, ConfigUtil.mainConfig.teleport.requestValidDuration);
         this.tpHere = tpHere;
     }
     
@@ -98,9 +98,7 @@ public class TeleportRequest extends BaseRequest {
         Player beenTeleported = tpHere ? receiver : sender;
         Location location = tpHere ? sender.getLocation() : receiver.getLocation();
 
-        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.cooldown, beenTeleported, location)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportTaskUnsafe));
+        if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, beenTeleported, location)) {
             return;
         }
         
@@ -157,7 +155,7 @@ public class TeleportRequest extends BaseRequest {
     }
 
     private String replaceExpired(String message) {
-        return message.replace("%expired%", ConfigUtil.mainConfig.teleportRequest.validDuration.toString());
+        return message.replace("%expired%", ConfigUtil.mainConfig.teleport.requestValidDuration.toString());
     }
 
     private TextComponent getComponent(String message, String hoverMessage, String command) {
