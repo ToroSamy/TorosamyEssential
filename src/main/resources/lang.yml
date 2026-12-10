@@ -105,6 +105,10 @@ teleport-self-silence: "&b[服务器娘]&a您已设置不再接收外界的任�
 
 teleport-request-not-found: "&b[服务器娘]&c没有找到对应的传送请求"
 teleport-request-repeat: "&b[服务器娘]&c因传送请求重复而执行失败"
+teleport-request-multiple: "&b[服务器娘]&c您有来自 &e%holder% &c的多条传送请求, 请使用 &e/tpaccept <玩家> &c或 &e/tpdeny <玩家> &c指定"
+teleport-request-pending: "&b[服务器娘]&c您还有未处理的传送请求, 请先 &e/tpacancel <玩家> &c取消"
+teleport-request-received: "&b[服务器娘]&c对方已经向您发送了传送请求, 请先 &e/tpaccept &c或 &e/tpdeny"
+teleport-target-unavailable: "&b[服务器娘]&c对方无法传送到目标位置, 本次传送已取消"
 teleport-sender-tpa-message: "&b[服务器娘]&a向玩家 &e%player_name% &a发起传送请求将于 &e%expired%&a 秒后自动取消"
 teleport-sender-tpa-cancel-message: "&b[服务器娘]&a输入 &e/tpacancel %player_name% &a取消请求"
 teleport-sender-tpa-cancel-hover: "&e点击取消传送请求"

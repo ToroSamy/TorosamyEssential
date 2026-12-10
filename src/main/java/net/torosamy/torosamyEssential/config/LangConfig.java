@@ -100,6 +100,10 @@ public class LangConfig implements IConfigManage {
     public String chronoStasisSuccess;
 
     public String teleportRequestRepeat;
+    public String teleportRequestMultiple;
+    public String teleportRequestPending;
+    public String teleportRequestReceived;
+    public String teleportTargetUnavailable;
     public String teleportSenderAccept;
     public String teleportReceiverAccept;
     public String teleportReceiverDeny;
