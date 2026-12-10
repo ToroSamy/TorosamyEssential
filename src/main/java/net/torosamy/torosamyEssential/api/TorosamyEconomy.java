@@ -82,7 +82,7 @@ public class TorosamyEconomy extends AbstractEconomy {
     @Override
     public double getBalance(String playerName) {
         if (!hasAccount(playerName)) {
-            return minAmount.doubleValue();
+            return 0;
         }
         
         return getDoubleValue(EssentialAPI.getUserdata(playerName).getMoney());
@@ -95,7 +95,7 @@ public class TorosamyEconomy extends AbstractEconomy {
 
     @Override
     public boolean has(String playerName, double amount) {
-        if (!hasAccount(playerName)) {
+        if (!hasAccount(playerName) || !Double.isFinite(amount)) {
             return false;
         }
         
@@ -113,7 +113,7 @@ public class TorosamyEconomy extends AbstractEconomy {
         if (playerName == null) {
             return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
         }
-        if (amount < 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.amountError);
         }
 
@@ -141,7 +141,7 @@ public class TorosamyEconomy extends AbstractEconomy {
         if (playerName == null) {
             return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
         }
-        if (amount < 0) {
+        if (!Double.isFinite(amount) || amount <= 0) {
             return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.amountError);
         }
         if (!EssentialAPI.hasUserdata(playerName)) {

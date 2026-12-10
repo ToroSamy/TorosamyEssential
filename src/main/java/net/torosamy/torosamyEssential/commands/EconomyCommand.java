@@ -1,5 +1,6 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.kyori.adventure.text.Component;
 import net.milkbowl.vault.economy.EconomyResponse;
 import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
 import net.torosamy.torosamyCore.utils.MessageUtil;
@@ -12,6 +13,7 @@ import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.command.CommandSender;
+import org.bukkit.command.ConsoleCommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.*;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
@@ -38,7 +40,7 @@ public class EconomyCommand {
             return;
         }
 
-        long during = ConfigUtil.mainConfig.economy.baltopDuring * 1000L;
+        long during = ConfigUtil.mainConfig.economy.balanceTopDuring * 1000L;
 
         if (System.currentTimeMillis() - EconomyTop.getUpdateTime() < during) {
             displayBalanceTop(sender, pageNumber);
@@ -146,47 +148,52 @@ public class EconomyCommand {
 
         sender.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economySet, playerName, amount));
 
-        Player player = Bukkit.getPlayer(playerName);
-        if (!sender.getName().equals(playerName) && player != null) {
-            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economySet, playerName, amount));
-        }
+        InfoUtil.sendSameMessage(sender, Bukkit.getPlayer(playerName), InfoUtil.economyMessage(ConfigUtil.langConfig.economySet, playerName, amount));
     }
+
+
     @Command(value = "eco give <player> <amount> [message] [log]")
     @Permission("essentials.economy.give")
     @CommandDescription("给予玩家一定经济")
     public void giveEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount, @Argument("message")@Default("true") boolean message, @Argument("log")@Default("true") boolean log) {
         EconomyResponse response = TorosamyEssential.economy.depositPlayer(playerName, amount);
- 
-        if (log) {
-            sender.sendMessage(InfoUtil.economyMessage(response.errorMessage, playerName, amount));
-        }
-        
-        if (message && !sender.getName().equals(playerName)) {
-            Player player = Bukkit.getPlayer(playerName);
-            if (player == null) {
-                return;
-            }
-            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyBeenGive, TorosamyEssential.economy.getBalance(playerName), amount));
+
+        if (message) {
+            Component component = InfoUtil.economyMessage(response.errorMessage, playerName, amount);
+            InfoUtil.sendSameMessage(sender, Bukkit.getPlayer(playerName), component);
         }
 
+        if (!log) {
+            return;
+        }
+
+        if (message && (sender instanceof ConsoleCommandSender)) {
+            return;
+        }
+
+        Bukkit.getConsoleSender().sendMessage(InfoUtil.economyMessage(response.errorMessage, playerName, amount));
     }
+
     @Command(value = "eco take <player> <amount> [message] [log]")
     @Permission("essentials.economy.take")
     @CommandDescription("取走玩家一定经济")
     public void takeEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount, @Argument("message")@Default("true") boolean message, @Argument("log")@Default("true") boolean log) {
         EconomyResponse response = TorosamyEssential.economy.withdrawPlayer(playerName, amount);
-        
-        if (log) {
-            sender.sendMessage(InfoUtil.economyMessage(response.errorMessage, playerName, amount));
+
+        if (message) {
+            Component component = InfoUtil.economyMessage(response.errorMessage, playerName, amount);
+            InfoUtil.sendSameMessage(sender, Bukkit.getPlayer(playerName), component);
+        }
+
+        if (!log) {
+            return;
         }
         
-        if (message && !sender.getName().equals(playerName)) {
-            Player player = Bukkit.getPlayer(playerName);
-            if (player == null) {
-                return;
-            }
-            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyBeenTake, TorosamyEssential.economy.getBalance(playerName), amount));
+        if (message && (sender instanceof ConsoleCommandSender)) {
+            return;
         }
+
+        Bukkit.getConsoleSender().sendMessage(InfoUtil.economyMessage(response.errorMessage, playerName, amount));
     }
 
 

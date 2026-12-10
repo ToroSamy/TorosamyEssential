@@ -13,11 +13,8 @@ economy-min-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的�
 economy-max-limit: "&b[服务器娘]&c玩家 &e%player_name% &c所能持有的积分最大为: &e%max%"
 
 economy-set: "&b[服务器娘]&a设置玩家 &e%player_name% &a积分为: &e%now_amount%"
-economy-take: "&b[服务器娘]&a成功从玩家 &e%player_name% &a账户中扣除 &e%amount% &a积分。目前积分: &e%now_amount%"
-economy-been-take: "&b[服务器娘]&a管理员 &e%player_name% &a从您的账户中扣除了 &e%amount% &a积分。您目前积分: &e%now_amount%"
-
-economy-give: "&b[服务器娘]&a成功将 &e%amount% &a积分添加到玩家 &e%player_name% &a账户中。目前积分: &e%now_amount%"
-economy-been-give: "&b[服务器娘]&a成功收到管理员 &e%player_name% &a的 &e%amount% &a积分。您目前积分: &e%now_amount%"
+economy-take: "&b[服务器娘]&a扣除玩家 &e%player_name% &a账户中 &e%amount% &a积分。目前积分: &e%now_amount%"
+economy-give: "&b[服务器娘]&a将 &e%amount% &a积分添加到玩家 &e%player_name% &a账户中。目前积分: &e%now_amount%"
 
 economy-pay: "&b[服务器娘]&a您成功支付 &e%amount% &a积分到玩家 &e%player_name% &a账户中。您目前积分: &e%now_amount%"
 economy-deficiency: "&b[服务器娘]&c您没有足够的积分"
@@ -53,7 +50,6 @@ nuke-successful: "&b[服务器娘]&a核爆预警"
 suicide-successful: "&a玩家 &e%player_name% &a患上了玉玉症"
 feed-success: "&b[服务器娘]&a成功将玩家 &e%player_name% &a的饥饿度设置为 &e%food%&a, 饱和度设置为 &e%saturation%"
 heal-success: "&b[服务器娘]&a成功恢复玩家 &e%player_name% &a的生命值、饥饿度并清除了药水效果"
-add-feed-success: "&b[服务器娘]&a成功为玩家 &e%player_name% &a增加 &e%food% &a点饥饿度、&e%saturation% &a点饱和度"
 trash-title: "&c&l▶ 垃圾处理箱 ◀"
 
 
@@ -138,10 +134,7 @@ last-login: "&b[服务器娘]&a上次登录: &e%time%&a"
 last-logout: "&b[服务器娘]&a上次退出: &e%time%&a"
 seen-ip: "&b[服务器娘]&a玩家 &e%player_name% &a登录过的 IP (&e%amount%&a): &e%holder%"
 seen-ip-header: "&b[服务器娘]&a该 IP 登录过的玩家: &e%holder%"
-list: 
-  - "&a运行最大在线人数: &e%max%"
-  - "&a本次在线人数: &e%now%"
-  - "&a本次在线名单: &e%list%"
+list: "&b[服务器娘]&a共 &e%now%&a 名玩家在线: &e%list%"
 burn-her: "&b[服务器娘]&a玩家 &e%player_name%&a: \"烧死她.\""
 louis: "&b[服务器娘]&a玩家 &e%player_name%&a: \"Rien.\""
 tp-login: "&b[服务器娘]&a成功开启固定上线位置"
@@ -152,9 +145,6 @@ mamba-out:
   - "&aWhat can i say? Mamba out."
   - "&a你将自己肘出了服务器."
 mamba-out-broadcast: "&b[服务器娘]&a玩家 &e%player_name%&a 将自己肘出了服务器."
-clean-drop-remain: "&b[服务器娘]&a服务器将于 &e%time%&a 秒后清理所有掉落物"
-clean-drop-finish: "&b[服务器娘]&a成功清理 &e%amount%&a 个掉落物"
-
 
 effect-give: "&b[服务器娘]&a成功将药水效果 &e%type%&a 给予玩家 &e%player_name%"
 effect-clear: "&b[服务器娘]&a成功将药水效果 &e%type%&a 从玩家 &e%player_name% &a身上清除"
@@ -163,6 +153,3 @@ effect-not-found: "&b[服务器娘]&c未查找到对应的药水效果"
 enchantment-give: "&b[服务器娘]&a成功将附魔效果 &e%type%&a 给予玩家 &e%player_name%&a 的手上物品"
 enchantment-clear: "&b[服务器娘]&a成功将附魔效果 &e%type%&a 从玩家 &e%player_name% &a手上物品清除"
 enchantment-not-found: "&b[服务器娘]&c未查找到对应的附魔效果"
-
-weather-change: "&b[服务器娘]&a成功设置持续 &e%tick%&a 个游戏刻的天气"
-time-set: "&b[服务器娘]&a将游戏时间刻 &e%tick%&a 设置给 &e%world%&a 世界"

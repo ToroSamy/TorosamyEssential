@@ -1,9 +1,9 @@
 package net.torosamy.torosamyEssential.listener;
 
 
+import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
-import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.Bukkit;
@@ -17,8 +17,12 @@ import org.bukkit.potion.PotionEffect;
 import org.bukkit.potion.PotionEffectType;
 
 import java.net.InetSocketAddress;
+import java.util.List;
+import java.util.stream.Stream;
 
 public class UpdateListener implements Listener {
+    private static int maxOnline = 0;
+
     @EventHandler
     public void onJoin(PlayerJoinEvent event) {
         Player player = event.getPlayer();
@@ -42,10 +46,21 @@ public class UpdateListener implements Listener {
                 continue;
             }
 
-            player.hidePlayer(op);
+            player.hidePlayer(TorosamyEssential.instance, op);
         }
 
-        HistoryOnline.updateHistoryOnline();
+        List<String> names = Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
+        if (maxOnline >= names.size()) {
+           return;
+        }
+
+        maxOnline = names.size();
+
+        String message = ConfigUtil.langConfig.list
+                .replace("%now%", String.valueOf(names.size()))
+                .replace("%list%", String.join(", ", names));
+
+        Bukkit.getConsoleSender().sendMessage(MessageUtil.component(message));
     }
     
     @EventHandler
@@ -55,10 +70,9 @@ public class UpdateListener implements Listener {
         userdata.updateLastLogoutTime();
  
         userdata.save();
-        HistoryOnline.updateHistoryOnline();
     }
-    
- 
+
+
     private void setLoginLocation(PlayerJoinEvent event, Userdata userdata) {
         Player player = event.getPlayer();
 

@@ -12,8 +12,7 @@ import org.bukkit.event.entity.EntityDamageByEntityEvent;
 public class ProtectionListener implements Listener {
     @EventHandler
     public void onEntityDamage(EntityDamageByEntityEvent event) {
-        Entity victim = event.getEntity();
-        if (!(victim instanceof Player victimPlayer)) {
+        if (!(event.getEntity() instanceof Player victimPlayer)) {
             return; 
         }
 

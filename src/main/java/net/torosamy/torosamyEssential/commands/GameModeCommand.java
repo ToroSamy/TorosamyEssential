@@ -62,7 +62,11 @@ public class GameModeCommand {
     private void changeGameMode(CommandSender sender, Player target, GameMode mode) {
         target.setGameMode(mode);
 
-        InfoUtil.sendSameMessage(sender, target, ConfigUtil.langConfig.gamemodeSet.replace("%mode%", gamemodeName(mode)));
+        String message = ConfigUtil.langConfig.gamemodeSet
+                .replace("%mode%", gamemodeName(mode))
+                .replace("%player_name%", target.getName());
+
+        InfoUtil.sendSameMessage(sender, target, message);
     }
 
     private String gamemodeName(GameMode mode) {

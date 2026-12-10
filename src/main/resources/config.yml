@@ -4,7 +4,7 @@ economy:
   # 货币符号
   currency-symbol: $
   # 经济排行时间间隔(s)
-  baltop-during: 300
+  balance-top-during: 300
 
 louis:
   economy-enable: true
@@ -71,12 +71,6 @@ give-more-item-drop-ground: true
 worth-system-enable: true
 
 spawn-protect-radius: 200
-
-fast-open-shulker-permission: essentials.fastopen.shulker
-
-clean-drops-enable: false
-clean-drops-seconds: 300
-clean-drops-remind-seconds: 30
 
 suicide-bomb-power: 10
 suicide-bomb-reason:

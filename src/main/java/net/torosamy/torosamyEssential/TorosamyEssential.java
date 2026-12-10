@@ -5,7 +5,6 @@ import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import net.torosamy.torosamyEssential.data.Userdata;
-import net.torosamy.torosamyEssential.scheduler.CleanDropsTask;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.ListenerUtil;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
@@ -33,9 +32,8 @@ public final class TorosamyEssential extends JavaPlugin {
         CommandUtil.WARP_COMMAND.load();
         CommandUtil.WORTH_COMMAND.load();
         ListenerUtil.registerListener();
-        new CleanDropsTask().runTaskTimer(this, 0, 20L);
 
-        EssentialAPI.load();
+        EssentialAPI.loadUsers();
         
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyEssential &a成功开启喵~"));
 

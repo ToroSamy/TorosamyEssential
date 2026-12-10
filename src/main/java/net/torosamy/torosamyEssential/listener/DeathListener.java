@@ -18,11 +18,10 @@ public class DeathListener implements Listener {
         Userdata userdata = EssentialAPI.getUserdata(player);
         userdata.setLastLocation(player.getLocation());
         
-        Component message = EssentialAPI.DeathMessage.get(player.getName());
+        Component message = EssentialAPI.DeathMessage.remove(player.getName());
         if (message == null) {
             return;
         }
-        EssentialAPI.DeathMessage.remove(player.getName());
 
         event.deathMessage(message);
     }

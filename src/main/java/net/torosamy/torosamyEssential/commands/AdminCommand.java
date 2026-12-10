@@ -3,7 +3,6 @@ package net.torosamy.torosamyEssential.commands;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
-import net.torosamy.torosamyEssential.data.HistoryOnline;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -12,10 +11,7 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.potion.PotionEffect;
 import org.incendo.cloud.annotation.specifier.Greedy;
-import org.incendo.cloud.annotations.Argument;
-import org.incendo.cloud.annotations.Command;
-import org.incendo.cloud.annotations.CommandDescription;
-import org.incendo.cloud.annotations.Permission;
+import org.incendo.cloud.annotations.*;
 import org.incendo.cloud.annotations.suggestion.Suggestions;
 
 import java.util.List;
@@ -23,16 +19,19 @@ import java.util.List;
 import static org.bukkit.potion.PotionEffectType.INVISIBILITY;
 
 public class AdminCommand {
-    @Command(value = "ess reload")
+    @Command(value = "ess reload [user]")
     @Permission("essentials.reload")
     @CommandDescription("重载TorosamyEssential配置文件")
-    public void reloadConfig(CommandSender sender) {
+    public void reload(CommandSender sender, @Argument("user")@Default("false")boolean user) {
         ConfigUtil.reloadConfig();
 
         TorosamyEssential.economy.reloadConfig();
+        if (user) {
+            EssentialAPI.loadUsers();
+        }
         CommandUtil.WARP_COMMAND.load();
         CommandUtil.WORTH_COMMAND.load();
-        EssentialAPI.load();
+
         
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.reloadMessage));
     }
@@ -90,13 +89,11 @@ public class AdminCommand {
     public void list(CommandSender sender) {
         List<String> names = Bukkit.getOnlinePlayers().stream().map(Player::getName).toList();
 
-        for (String info : ConfigUtil.langConfig.list) {
-            String message = info.replace("%max%", String.valueOf(HistoryOnline.getMaxOnline()))
-                    .replace("%now%", String.valueOf(names.size()))
-                    .replace("%list%", String.join(", ", names));
+        String message = ConfigUtil.langConfig.list
+                .replace("%now%", String.valueOf(names.size()))
+                .replace("%list%", String.join(", ", names));
 
-            sender.sendMessage(MessageUtil.component(message));
-        }
+        sender.sendMessage(MessageUtil.component(message));
     }
 
     @Command(value = "seen ip <ip>")
@@ -117,8 +114,6 @@ public class AdminCommand {
 
         sender.sendMessage(MessageUtil.component(message));
     }
-    
-    
 
     @Command(value = "kickall")
     @Permission("essentials.kickall")
@@ -155,10 +150,5 @@ public class AdminCommand {
         player.addPotionEffect(invisibilityEffect, true);
     
         Bukkit.getOnlinePlayers().forEach(it->it.hidePlayer(TorosamyEssential.instance, player));
-    }
-
-    @Suggestions("userdata")
-    public List<String> suggestUserdata() {
-        return EssentialAPI.getUserdataNames();
     }
 }

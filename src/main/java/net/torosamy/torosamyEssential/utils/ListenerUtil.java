@@ -12,6 +12,5 @@ public class ListenerUtil {
         TorosamyEssential.instance.getServer().getPluginManager().registerEvents(new TeleportListener(), TorosamyEssential.instance);
         TorosamyEssential.instance.getServer().getPluginManager().registerEvents(new BurnHerListener(), TorosamyEssential.instance);
         TorosamyEssential.instance.getServer().getPluginManager().registerEvents(new ProtectionListener(), TorosamyEssential.instance);
-        TorosamyEssential.instance.getServer().getPluginManager().registerEvents(new FastOpenChestListener(), TorosamyEssential.instance);
     }
 }

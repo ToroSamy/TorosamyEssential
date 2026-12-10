@@ -58,6 +58,7 @@ public class ArmorCommand {
             inv.setItemInOffHand(null);
         }
 
+        target.updateInventory();
         playerArmors.put(target.getName(), armorInventory);
 
         player.openInventory(armorInventory);

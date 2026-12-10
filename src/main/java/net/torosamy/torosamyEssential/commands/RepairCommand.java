@@ -1,5 +1,6 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.config.MainConfig;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -31,7 +32,7 @@ public class RepairCommand {
         ItemStack mainHandItem = player.getInventory().getItemInMainHand();
 
         if (!canRepair(mainHandItem)) {
-            player.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyCost, player, 0));
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.forceEquipError));
             return;
         }
 

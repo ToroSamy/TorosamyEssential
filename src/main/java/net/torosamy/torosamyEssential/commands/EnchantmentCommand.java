@@ -120,9 +120,7 @@ public class EnchantmentCommand {
         }
 
         meta.removeEnchant(enchantment);
-
         item.setItemMeta(meta);
-        item.removeEnchantment(enchantment);
 
         if (message) {
             sender.sendMessage(InfoUtil.enchantMessage(ConfigUtil.langConfig.enchantmentClear, player.getName(), enchantmentName));

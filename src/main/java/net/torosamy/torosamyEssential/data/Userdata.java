@@ -49,8 +49,6 @@ public class Userdata {
     private Long lastLoginTime = System.currentTimeMillis();
     
     private Long lastLogoutTime = System.currentTimeMillis();
-    
-    private boolean tes = false;
 
     public Userdata(String playerName) {
         this.playerName = playerName;
@@ -106,7 +104,7 @@ public class Userdata {
         config.set("auto-accept-teleport", autoAcceptTeleport);
         config.set("invisible", invisible);
         config.set("name", playerName);
-        config.set("money", money.doubleValue());
+        config.set("money", money.toPlainString());
         config.set("teleport-ignored", teleportIgnoreList);
         config.set("teleport-silence", teleportRequestSilence);
         config.set("tp-login", tpLogin);
@@ -175,9 +173,13 @@ public class Userdata {
         return homes.get(homeName);
     }
     
-    public Location getDefaultHome() {
+    public @Nullable Location getDefaultHome() {
         if (homes.containsKey("home")) {
             return homes.get("home");
+        }
+
+        if (homes.isEmpty()) {
+            return null;
         }
 
         return homes.entrySet().iterator().next().getValue();
@@ -309,15 +311,7 @@ public class Userdata {
         this.logoutLocation = logoutLocation;
     }
 
-    public boolean isTes() {
-        return tes;
-    }
 
-    public boolean toggleTes() {
-        tes = !tes;
-        return tes;
-    }
-    
     public void setLastLocation(@Nullable Location lastLocation) {
         this.lastLocation = lastLocation;
     }

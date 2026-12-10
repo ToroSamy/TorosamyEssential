@@ -5,6 +5,7 @@ import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyCore.teleport.TeleportTask;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
@@ -32,6 +33,10 @@ public class HomeCommand {
         }
         
         Location home = userdata.getDefaultHome();
+        if (home == null) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeNotSetAny));
+            return;
+        }
 
         TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, home);
     }
@@ -109,28 +114,29 @@ public class HomeCommand {
     @Permission("essentials.sethome")
     @CommandDescription("设置当前位置为指定的家")
     public void setHome(Player player, @Argument("home") String homeName) {
-        if (homeName.contains(".")) {
+        String realName = InfoUtil.formatName(homeName);
+
+        if (realName == null) {
             player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
             return;
         }
-
         Userdata userdata = EssentialAPI.getUserdata(player);
 
-        Location home = userdata.getHome(homeName);
+        Location home = userdata.getHome(realName);
 
         if (home != null) {
-            userdata.updateHome(homeName, player.getLocation());
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", homeName)));
+            userdata.updateHome(realName, player.getLocation());
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", realName)));
             return;
         }
 
-        if (!canContinueAddHome(player, homeName)) {
+        if (!canContinueAddHome(player, realName)) {
             player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetMaxLimit));
             return;
         }
 
-        userdata.updateHome(homeName, player.getLocation());
-        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", homeName)));
+        userdata.updateHome(realName, player.getLocation());
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.homeSetSuccess.replace("%home_name%", realName)));
     }
     
     public boolean canContinueAddHome(Player player, String homeName) {
@@ -174,4 +180,8 @@ public class HomeCommand {
         
         return userdata.getHomeNames();
     }
+
+
+
+
 }

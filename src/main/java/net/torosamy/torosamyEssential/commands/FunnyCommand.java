@@ -95,7 +95,7 @@ public class FunnyCommand {
         DisplayName.getInstance().setValue(player, head, "§e"+player.getName());
 
         player.getWorld().dropItemNaturally(player.getLocation(), head);
-
+        
         EssentialAPI.DeathMessage.put(player.getName(), MessageUtil.component(player, ConfigUtil.langConfig.louis));
 
         player.setHealth(0);
@@ -177,9 +177,8 @@ public class FunnyCommand {
                 false
         ));
 
-        new TimeStopTask(target, seconds, oldLocation).runTaskTimer(
-                TorosamyEssential.instance, 5L, 10L
-        );
+        new TimeStopTask(target, seconds, oldLocation)
+                .runTaskTimer(TorosamyEssential.instance, 0L, 1L);
     }
 
 

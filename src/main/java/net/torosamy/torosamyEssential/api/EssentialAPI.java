@@ -35,10 +35,6 @@ public class EssentialAPI {
         
         return userdata;
     }
-    
-    public static void removeUserdata(String playerName) {
-        userdatas.remove(playerName);
-    }
 
     public static boolean hasUserdata(String playerName) {
         return userdatas.containsKey(playerName);
@@ -51,26 +47,8 @@ public class EssentialAPI {
                 .map(Userdata::getPlayerName)
                 .toList();
     }
-    
-    public static void updateUserdata(String playerName, Userdata userdata) {
-        userdatas.put(playerName, userdata);
-    }
-    
-    public static int cleanDrops() {
-        int totalRemoved = 0;
 
-        for (World world : Bukkit.getWorlds()) {
-            for (Entity entity : world.getEntities()) {
-                if (entity instanceof Item) {
-                    entity.remove();
-                    totalRemoved++;
-                }
-            }
-        }
 
-        return totalRemoved;
-    }
-    
     public static List<String> getInvisiblePlayer() {
         List<String> list = new ArrayList<>();
         userdatas.forEach((name, data)->{
@@ -111,7 +89,7 @@ public class EssentialAPI {
 
 
 
-    public static void load() {
+    public static void loadUsers() {
         userdatas.clear();
         for (ConfigurationSection it : TorosamyCoreAPI.getConfigs(TorosamyEssential.instance, List.of("userdata")).values()) {
             String playerName = it.getString("name", null);

@@ -16,7 +16,7 @@ import java.util.Arrays;
 import java.util.List;
 
 public class PotionEffectCommand {
-    @Command(value = "effect give <player> <type> <seconds> [level] [ambient] [particles] [icon] [message]")
+    @Command(value = "effect give <player> <potion> <seconds> [level] [ambient] [particles] [icon] [message]")
     @Permission("essentials.effect.give")
     @CommandDescription("给予玩家药水效果")
     public void applyEffect(

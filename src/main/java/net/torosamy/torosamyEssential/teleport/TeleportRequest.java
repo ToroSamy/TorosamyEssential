@@ -99,6 +99,7 @@ public class TeleportRequest extends BaseRequest {
         Location location = tpHere ? sender.getLocation() : receiver.getLocation();
 
         if (!TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, beenTeleported, location)) {
+            (tpHere ? sender : receiver).sendMessage(MessageUtil.component(TeleportTask.getUnsafeMessage()));
             return;
         }
         

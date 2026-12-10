@@ -14,8 +14,7 @@ public class LangConfig implements IConfigManage {
     public String teleportRequestNotFound;
     public String homeNotFound;
     public String warpNotFound;
-    public String worldNotFound;
-    
+
     public String amountError;
     
     public List<String> balanceTopHeader;
@@ -27,9 +26,7 @@ public class LangConfig implements IConfigManage {
     public String economyMinLimit;
     public String economyMaxLimit;
     public String economyTake;
-    public String economyBeenTake;
     public String economyGive;
-    public String economyBeenGive;
     
     public String economyBankNotSupport;
     public String economyBal;
@@ -52,7 +49,6 @@ public class LangConfig implements IConfigManage {
     public String suicideSuccessful;
     public String feedSuccess;
     public String healSuccess;
-    public String addFeedSuccess;
     public String flyEnable;
     public String flyDisable;
     public String forceEquipSuccessful;
@@ -83,7 +79,7 @@ public class LangConfig implements IConfigManage {
     public String economySet;
     public String loadUserdatasMessage;
     
-    public List<String> list;
+    public String list;
     public String lastLogin;
     public String lastLogout;
     public String seenIp;
@@ -91,8 +87,6 @@ public class LangConfig implements IConfigManage {
     
     public String burnHer;
     public String louis;
-//    public String tes;
-//    public String neverTes;
     public String tpLogin;
     public String neverTpLogin;
     public String respawnPoint;
@@ -145,10 +139,7 @@ public class LangConfig implements IConfigManage {
     public String teleportReceiverTpahereTpdenyMessage;
     public String teleportReceiverTpahereTpdenyHover;
     public String teleportReceiverTpahereTpdenyCommand;
-    
-    public String cleanDropRemain;
-    public String cleanDropFinish;
-    
+
     public String effectGive;
     public String effectClear;
     public String effectNotFound;
@@ -156,6 +147,4 @@ public class LangConfig implements IConfigManage {
     public String enchantmentGive;
     public String enchantmentClear;
     public String enchantmentNotFound;
-    public String weatherChange;
-    public String timeSet;
 }

@@ -13,7 +13,7 @@ public class MainConfig implements IConfigManage {
         public double minAmount;
         public double maxAmount;
         public String currencySymbol;
-        public Integer baltopDuring;
+        public Integer balanceTopDuring;
     }
     public CommandEconomy repair = new CommandEconomy();
     public CommandEconomy suicide = new CommandEconomy();
@@ -54,10 +54,6 @@ public class MainConfig implements IConfigManage {
     public boolean giveMoreItemDropGround;
     public boolean worthSystemEnable;
     public Integer spawnProtectRadius;
-    public String fastOpenShulkerPermission;
-    public boolean cleanDropsEnable;
-    public Integer cleanDropsSeconds;
-    public Integer cleanDropsRemindSeconds;
     public double ballSpeed;
 
     public Integer suicideBombPower;

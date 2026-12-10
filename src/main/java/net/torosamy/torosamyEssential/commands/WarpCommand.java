@@ -6,6 +6,7 @@ import net.torosamy.torosamyCore.teleport.TeleportTask;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Location;
 import org.bukkit.command.CommandSender;
 import org.bukkit.configuration.file.YamlConfiguration;
@@ -29,7 +30,14 @@ public class WarpCommand {
     @Permission("essentials.setwarp")
     @CommandDescription("设置传送地标")
     public void setWarp(Player player, @Argument("name") String warpName) {
-        warps.put(warpName, player.getLocation());
+        String realName = InfoUtil.formatName(warpName);
+
+        if (realName == null) {
+            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
+            return;
+        }
+
+        warps.put(realName, player.getLocation());
 
         save();
 

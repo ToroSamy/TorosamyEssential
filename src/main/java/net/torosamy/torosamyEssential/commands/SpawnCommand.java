@@ -1,12 +1,19 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.torosamy.torosamyCore.api.TorosamyCoreAPI;
+import net.torosamy.torosamyCore.config.ConfigFile;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyCore.teleport.TeleportTask;
+import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
+import org.bukkit.configuration.ConfigurationSection;
+import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.Command;
 import org.incendo.cloud.annotations.CommandDescription;
 import org.incendo.cloud.annotations.Permission;
+
+import java.util.List;
 
 public class SpawnCommand {
     @Command(value = "setspawn")
@@ -15,7 +22,11 @@ public class SpawnCommand {
     public void setSpawn(Player player) {
         ConfigUtil.mainConfig.spawn = player.getLocation();
 
-        ConfigUtil.saveConfig();
+        ConfigFile file = new ConfigFile(TorosamyEssential.instance, "config.yml", List.of());
+        YamlConfiguration config = file.getConfig();
+        ConfigurationSection section = TorosamyCoreAPI.getConfig(ConfigUtil.mainConfig.spawn);
+        config.set("spawn", section);
+        file.save(config);
 
         player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.spawnSetSuccessful));
     }

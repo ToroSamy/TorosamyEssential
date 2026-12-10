@@ -16,42 +16,16 @@ public class TeleportCommand {
     @Command(value = "tpa <player>")
     @Permission("essentials.tpa")
     @CommandDescription("请求传送到玩家位置")
-    public void tpaPlayer(Player sender, @Argument("player") Player receiver) {
-        if (sender.getName().equals(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
-            return;
-        }
-        
-        if (EssentialAPI.getUserdata(sender).isTeleportRequestSilence()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSelfSilence));
-            return;
-        }
-        
-        if (!receiver.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+    public void teleportPlayer(Player sender, @Argument("player") Player receiver) {
+        if (!teleportApply(sender, receiver)) {
             return;
         }
 
-        if (EssentialAPI.getUserdata(receiver).isTeleportRequestSilence()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
+        if (!RequestManager.getInstance().sendRequest(new TeleportRequest(sender, receiver, false), TeleportRequest.class)) {
             return;
         }
 
         Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
-        
-        if (receiverUserdata.isIgnoredTeleport(sender.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportBeenIgnored));
-            return;
-        }
-        
-        if (EssentialAPI.getUserdata(sender).isIgnoredTeleport(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportIgnored));
-            return;
-        }
-        
-        if (!RequestManager.getInstance().sendRequest(new TeleportRequest(sender, receiver, false), TeleportRequest.class)) {
-            return;
-        }
 
         if (!receiverUserdata.isAutoAcceptTeleport()) {
             return;
@@ -64,37 +38,8 @@ public class TeleportCommand {
     @Command(value = "tpahere <player>")
     @Permission("essentials.tpahere")
     @CommandDescription("请求玩家传送到当前位置")
-    public void tpahere(Player sender, @Argument("player") Player receiver) {
-        if (sender.getName().equals(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
-            return;
-        }
-        
-        if (EssentialAPI.getUserdata(sender).isTeleportRequestSilence()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSelfSilence));
-            return;
-        }
-
-
-        if (!receiver.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
-            return;
-        }
-
-        if (EssentialAPI.getUserdata(receiver).isTeleportRequestSilence()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
-            return;
-        }
-
-        Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
-
-        if (receiverUserdata.isIgnoredTeleport(sender.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportBeenIgnored));
-            return;
-        }
-
-        if (EssentialAPI.getUserdata(sender).isIgnoredTeleport(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportIgnored));
+    public void teleportHere(Player sender, @Argument("player") Player receiver) {
+        if (!teleportApply(sender, receiver)) {
             return;
         }
 
@@ -102,11 +47,50 @@ public class TeleportCommand {
             return;
         }
 
+        Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
+
         if (!receiverUserdata.isAutoAcceptTeleport()) {
             return;
         }
 
         tpaccept(receiver);
+    }
+
+    private boolean teleportApply(Player sender, Player receiver) {
+        if (sender.getName().equals(receiver.getName())) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+            return false;
+        }
+
+        if (EssentialAPI.getUserdata(sender).isTeleportRequestSilence()) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSelfSilence));
+            return false;
+        }
+
+
+        if (!receiver.isOnline()) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            return false;
+        }
+
+        if (EssentialAPI.getUserdata(receiver).isTeleportRequestSilence()) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
+            return false;
+        }
+
+        Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
+
+        if (receiverUserdata.isIgnoredTeleport(sender.getName())) {
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportBeenIgnored));
+            return false;
+        }
+
+        if (EssentialAPI.getUserdata(sender).isIgnoredTeleport(receiver.getName())) {
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportIgnored));
+            return false;
+        }
+
+        return true;
     }
 
     @Command(value = "tpacancel <player>")
@@ -122,6 +106,11 @@ public class TeleportCommand {
         TeleportRequest request = instance.getRequestByReceiverName(receiver.getName(), TeleportRequest.class);
         
         if (request == null) {
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
+            return;
+        }
+
+        if (!request.isSender(sender.getName())) {
             sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
             return;
         }

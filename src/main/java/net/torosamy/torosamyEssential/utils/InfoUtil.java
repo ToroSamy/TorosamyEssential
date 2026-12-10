@@ -9,8 +9,42 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.jspecify.annotations.NonNull;
 
+import java.util.regex.Pattern;
+
 public class InfoUtil {
-    public static Component feedMessage(@NonNull String text, @NonNull String playerName, int food, int saturation) {
+    private static final Pattern NAME_PATTERN = Pattern.compile("^[A-Za-z0-9_]+$");
+
+    private static final int NAME_MAX_LENGTH = 32;
+
+    public static String formatName(String input) {
+        if (input == null) {
+            return null;
+        }
+
+        String name = input.trim();
+        if (name.isEmpty() || name.length() > NAME_MAX_LENGTH) {
+            return null;
+        }
+
+        if (!NAME_PATTERN.matcher(name).matches()) {
+            return null;
+        }
+
+        return name;
+    }
+
+
+    public static Component itemMessage(@NonNull String text, @NonNull String playerName, @NonNull String material, int amount) {
+        String message = text
+                .replace("%player_name%", playerName)
+                .replace("%amount%", String.valueOf(amount))
+                .replace("%item%", material);
+
+        return MessageUtil.component(message);
+    }
+
+
+    public static Component feedMessage(@NonNull String text, @NonNull String playerName, int food, float saturation) {
         String message = text
                 .replace("%player_name%", playerName)
                 .replace("%food%", String.valueOf(food))
@@ -30,9 +64,11 @@ public class InfoUtil {
     public static void sendSameMessage(CommandSender sender, Player target, Component component) {
         sender.sendMessage(component);
 
-        if (!sender.getName().equals(target.getName())) {
-            target.sendMessage(component);
+        if (target == null || sender.getName().equals(target.getName())) {
+            return;
         }
+
+        target.sendMessage(component);
     }
 
     public static Component balanceTopMessage(@NonNull String text, int totalPage, int nowPage, int nextPage) {
