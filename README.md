@@ -1,309 +1,282 @@
 # TorosamyEssential
 
-面向 Paper 服务端的综合基础插件，内置 Vault 经济、家与传送系统、物品/背包管理以及大量管理指令。
+面向 Paper 服务端的综合基础插件：内置 Vault 经济、家与传送系统、物品与容器管理、玩家状态管理，以及一批整蛊 / 娱乐指令。
 
 ## 功能特性
 
-- 内置 Vault 经济实现：余额查询、玩家转账、管理员增减、积分排行榜，可配置货币符号与余额上下限
-- 家系统：可设置多个家，数量上限由默认值、最大值与 `essentials.home.amount.<数量>` 权限共同决定
-- 传送系统：`spawn`、`warp`、`tpa`/`tpahere` 请求（自动过期、屏蔽、静默、自动接受）、`/back` 返回，带传送冷却与落点校验
-- 玩家数据持久化：余额、家、上次登录/退出时间、登录 IP、各类开关，保存到 `userdata/<玩家名>.yml`
-- 物品与容器：`give`/`clear`/`hgive`/`hclear`/`hdrop`、末影箱、他人背包、垃圾桶、工作台/铁砧/制图台等原版界面
-- 快捷管理：游戏模式、飞行、治疗/喂食、药水效果、附魔、隐身、清理掉落物、固定上线点与复活点
-- 娱乐与整蛊指令：`superjump`、`vector`、`nuke`、`lightning`、`burnher`、`louis`、`mamba`、`suicidebomb` 及各类发射物指令
-- 其他：`/say`、`/list`、`/seen`、`/seen-ip`、`/kickall`、主城保护半径、潜影盒快速打开、物品收购
+- **经济**：内置 Vault 经济实现（余额、转账、管理员增减、积分排行榜），可配置货币符号与余额上下限；检测到其它经济插件时默认不抢占 Vault 服务
+- **家与传送点**：多家的家（数量按权限分级）、全局传送点、主城点、`/back` 返回，统一使用倒计时传送（移动取消）
+- **玩家传送**：`tpa` / `tpahere` 请求（自动过期、屏蔽、静默、自动同意），支持指定玩家接受 / 拒绝，请求在聊天栏内可点击
+- **物品管理**：给予 / 清空 / 丢弃 / 出售物品，刷怪笼、自定义物品识别，背包满时的处理策略可配置
+- **容器**：末影箱、他人背包、垃圾桶、工作台、铁砧、制图台、砂轮、织布机、锻造台、切石机
+- **状态管理**：游戏模式、飞行、治疗、喂食、药水效果、附魔、修理、装备交换、隐身
+- **娱乐整蛊**：`suicidebomb`、`nuke`、`lightning`、`burnher`、`louis`、`mamba`、`soap`、`chrono-stasis`、`blink` 及多种发射物指令
+- **玩家数据**：余额、家、登录 / 退出时间、登录 IP、各类开关，保存在 `userdata/<玩家名>.yml`
 
 ## 环境要求
 
 | 项目 | 要求 |
 | --- | --- |
-| 服务端 | Paper（使用 `paper-api`，`plugin.yml` 中 `api-version` 为 1.13） |
-| 前置插件 | TorosamyCore（必需）、Vault（必需，经济服务通过 Vault 注册） |
-| Java | 25（父 POM `maven.compiler.release` 设置） |
+| 服务端 | Paper（`api-version` 为 1.13） |
+| 前置插件 | TorosamyCore（必需）、Vault（必需，经济通过 Vault 注册）、PlaceholderAPI（TorosamyCore 的依赖） |
+| Java | 25（构建用） |
 
 ## 安装
 
-1. 将 `TorosamyCore`、`Vault` 与本插件 `TorosamyEssential.jar` 放入服务端 `plugins/` 目录。
-2. 启动服务器，插件会在 `plugins/TorosamyEssential/` 下生成 `config.yml`、`lang.yml`、`warps.yml`、`worth.yml`。
-3. 按需修改配置；`worth.yml` 默认所有材质价格为 `0.0`，需要自行填写收购价。
-4. 使用 `/setspawn`、`/setwarp <名称>` 设置主城与传送点，之后可用 `/ess reload` 重载配置。
+1. 将 `PlaceholderAPI`、`Vault`、`TorosamyCore` 与本插件放入 `plugins/`。
+2. 首次启动生成 `plugins/TorosamyEssential/` 下的 `config.yml`、`lang.yml`、`warps.yml`、`worth.yml`，以及 `userdata/` 目录。
+3. 用 `/setspawn`、`/setwarp <名称>` 设置主城与传送点；`worth.yml` 默认没有收购价，需要自行填写。
+4. 用权限插件给玩家组分配下方权限节点（插件未在 `plugin.yml` 声明权限，默认只有 OP 可用）。
+5. 修改配置后执行 `/ess reload`；要同时重载玩家数据需执行 `/ess reload true`。
 
-## 指令
+## 指令与权限
 
-| 指令 | 说明 | 所需权限 |
+> 参数 `[方括号]` 为可选。多数“对自己 / 对他人”成对的指令，对他人使用的是 `.other` 结尾的权限。
+
+### 管理员
+
+| 指令 | 说明 | 权限 |
 | --- | --- | --- |
-| `/baltop [页码]` | 查看积分排行榜，每页 8 条 | `essentials.economy.baltop` |
-| `/bal [玩家]` | 查看自己或指定玩家的余额 | `essentials.economy.bal`；查看他人需 `essentials.economy.bal.other` |
-| `/eco set <玩家> <数量>` | 设置玩家余额 | `essentials.economy.set` |
-| `/eco give <玩家> <数量> [是否提示] [是否输出]` | 给予玩家余额 | `essentials.economy.give` |
-| `/eco take <玩家> <数量> [是否提示] [是否输出]` | 扣除玩家余额 | `essentials.economy.take` |
-| `/pay <玩家> <数量>` | 向在线玩家转账 | `essentials.economy.pay` |
-| `/ess reload` | 重载配置、传送点、收购价与玩家数据 | `essentials.reload` |
-| `/say <消息>` | 按 `config.yml` 的 `say` 格式向全服与后台广播 | `essentials.say` |
-| `/list` | 查看历史最高在线、当前在线人数与名单 | `essentials.list` |
-| `/seen <玩家>` | 查看玩家上次登录/退出时间与登录过的 IP | `essentials.seen` |
-| `/seen-ip <IP>` | 查询使用过该 IP 的玩家 | `essentials.seen` |
-| `/clean-drops` | 立即清理所有世界中的掉落物 | `essentials.clean` |
-| `/kickall` | 踢出所有在线玩家（控制台执行时踢出全部） | `essentials.kickall` |
-| `/v`、`/invisible` | 切换隐身，并对其他在线玩家隐藏/显示自己 | `essentials.invisible` |
-| `/home [家名]` | 传送到默认或指定家 | `essentials.home` |
-| `/sethome [家名]` | 将当前位置设为默认或指定家 | `essentials.sethome` |
-| `/delhome [家名]` | 删除默认或指定家 | `essentials.delhome` |
-| `/homes` | 列出自己拥有的家 | `essentials.homes` |
+| `/ess reload [user]` | 重载配置、传送点与收购价；`user` 为 true 时同时重载玩家数据 | `essentials.reload` |
+| `/say <消息>` | 按 `config.yml` 的 `say` 模板向全服与后台广播 | `essentials.say` |
+| `/list` | 当前在线人数与名单 | `essentials.list` |
+| `/seen info <玩家>` | 玩家上次登录 / 退出时间与登录过的 IP | `essentials.seen` |
+| `/seen ip <IP>` | 查询使用过该 IP 的玩家 | `essentials.seen` |
+| `/kickall` | 踢出所有在线玩家 | `essentials.kickall` |
+| `/v` | 切换隐身 | `essentials.invisible` |
+
+### 经济
+
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/bal` | 查看自己的余额 | `essentials.economy.bal` |
+| `/bal <玩家>` | 查看他人余额（支持离线） | `essentials.economy.bal.other` |
+| `/baltop [页码]` | 积分排行榜，每页 8 条 | `essentials.economy.baltop` |
+| `/eco set <玩家> <数量>` | 设置余额 | `essentials.economy.set` |
+| `/eco give <玩家> <数量> [是否提示] [是否记录]` | 增加余额（支持离线） | `essentials.economy.give` |
+| `/eco take <玩家> <数量> [是否提示] [是否记录]` | 扣除余额（支持离线） | `essentials.economy.take` |
+| `/pay <玩家> <数量>` | 向玩家转账（支持离线） | `essentials.economy.pay` |
+
+### 家
+
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/home [家名]` | 传送到默认 / 指定家 | `essentials.home` |
+| `/sethome [家名]` | 把当前位置设为默认 / 指定家 | `essentials.sethome` |
+| `/delhome [家名]` | 删除默认 / 指定家 | `essentials.delhome` |
+| `/homes` | 列出自己的家 | `essentials.homes` |
+
+### 传送点与主城
+
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
 | `/setwarp <名称>` | 设置传送点 | `essentials.setwarp` |
 | `/delwarp <名称>` | 删除传送点 | `essentials.delwarp` |
 | `/warps` | 列出所有传送点 | `essentials.warps` |
-| `/warp <名称>` | 传送到指定传送点 | `essentials.warp` |
-| `/setspawn` | 将当前位置设为主城点 | `essentials.setspawn` |
+| `/warp <名称>` | 传送到传送点 | `essentials.warp` |
+| `/setspawn` | 把当前位置设为主城点 | `essentials.setspawn` |
 | `/spawn` | 传送到主城点 | `essentials.spawn` |
-| `/tpa <玩家>` | 请求传送到对方位置 | `essentials.tpa` |
-| `/tpahere <玩家>` | 请求对方传送到自己位置 | `essentials.tpahere` |
-| `/tpaccept` | 接受收到的传送请求 | `essentials.tpaccept` |
-| `/tpdeny` | 拒绝收到的传送请求 | `essentials.tpdeny` |
-| `/tpacancel <玩家>` | 取消自己发出的传送请求 | `essentials.tpacancel` |
-| `/tpignore <玩家>` | 屏蔽或取消屏蔽某玩家的传送请求 | `essentials.tpignore` |
-| `/tptoggle` | 切换是否接收传送请求 | `essentials.tptoggle` |
-| `/tpauto` | 切换自动同意传送请求 | `essentials.tpauto` |
-| `/tphere <玩家>` | 强制将玩家传送到自己位置 | `essentials.tphere` |
-| `/back` | 传送回上一次传送前的位置 | `essentials.back` |
-| `/chrono-stasis <玩家> <tick> <秒>` | 定身目标玩家指定秒数 | `essentials.chrono.stasis` |
-| `/space-exchange <玩家> <目标>` | 交换两名玩家的位置 | `essentials.space.exchange` |
-| `/blink <玩家> <距离>` | 让玩家朝视线方向闪现，遇方块停止 | `essentials.blink` |
-| `/repair`、`/repair hand` | 修复手中物品，可配置消耗余额 | `essentials.repair` |
-| `/repair all` | 修复背包内所有可修复物品 | `essentials.repair` |
-| `/ec [玩家]` | 打开自己或指定玩家的末影箱 | `essentials.enderchest`；指定他人需 `essentials.enderchest.other` |
-| `/inv <玩家>` | 打开指定玩家的背包 | `essentials.inventory.other` |
-| `/trash` | 打开一个 54 格临时垃圾桶 | `essentials.trash` |
-| `/wb [玩家]` | 打开工作台 | `essentials.workbench`；指定他人需 `essentials.workbench.other` |
-| `/anvil [玩家]` | 打开铁砧 | `essentials.anvil`；指定他人需 `essentials.anvil.other` |
-| `/cartographytable [玩家]` | 打开制图台 | `essentials.cartographytable`；指定他人需 `essentials.cartographytable.other` |
-| `/grindstone [玩家]` | 打开砂轮 | `essentials.grindstone`；指定他人需 `essentials.grindstone.other` |
-| `/loom [玩家]` | 打开织布机 | `essentials.loom`；指定他人需 `essentials.loom.other` |
-| `/smithingtable [玩家]` | 打开锻造台 | `essentials.smithingtable`；指定他人需 `essentials.smithingtable.other` |
-| `/stonecutter [玩家]` | 打开切石机 | `essentials.stonecutter`；指定他人需 `essentials.stonecutter.other` |
-| `/give <玩家> <物品> [数量] [是否提示]` | 给予原版物品，背包满时按配置掉落 | `essentials.give` |
-| `/clear [玩家]` | 清空自己或指定玩家背包 | `essentials.clear` |
-| `/clear <玩家> <物品> <数量>` | 从背包移除指定数量物品 | `essentials.clear` |
-| `/hgive <数量> <玩家> [是否提示]` | 复制手中物品给玩家 | `essentials.hgive` |
-| `/hdrop <玩家> [数量]` | 丢弃目标玩家手中的指定数量物品 | `essentials.hdrop` |
-| `/hclear <玩家> [数量]` | 消耗目标玩家手中的指定数量物品 | `essentials.hclear` |
-| `/spawner <玩家> <实体> [数量] [是否提示]` | 给予带指定实体的刷怪笼 | `essentials.spawner` |
-| `/spawn-drops <物品> <玩家> [数量]` | 在玩家位置自然生成掉落物 | `essentials.spawm-drops` |
-| `/sell hand` | 出售手中 TorosamyCore 自定义物品 | `essentials.sell` |
-| `/sell all` | 出售背包内所有同材质自定义物品 | `essentials.all` |
-| `/gm <survival\|creative\|adventure\|spectator\|0\|1\|2\|3> [玩家]` | 切换自己或他人的游戏模式，别名 `/gamemode` | `essentials.gamemode.survival` 等；对他人为 `.others` |
-| `/effect give <玩家> <类型> [秒] [等级] [环境] [粒子] [图标] [是否提示]` | 给予药水效果，秒数小于 1 时为永久 | `essentials.effect.give` |
-| `/effect clear <玩家> [类型] [是否提示]` | 清除指定或全部药水效果 | `essentials.effect.clear` |
-| `/enchant give <玩家> <类型> [等级] [是否提示] [允许自定义物品]` | 给手上物品添加附魔 | `essentials.enchant.give` |
-| `/enchant clear <玩家> [类型] [是否提示] [允许自定义物品]` | 清除手上物品的附魔 | `essentials.enchant.clear` |
-| `/heal [玩家]` | 恢复生命、饥饿度并清除药水效果 | `essentials.heal`；指定他人需 `essentials.heal.other` |
-| `/feed [玩家] [饱食度] [饱和度]` | 恢复饥饿度 | `essentials.feed`；指定他人需 `essentials.feed.other` |
-| `/add-feed <玩家> [饱食度] [饱和度]` | 增加玩家饥饿度 | `essentials.feed.add` |
-| `/fly [玩家] [on\|off] [是否提示]` | 切换自己或他人的飞行 | `essentials.fly`；指定他人需 `essentials.fly.other` |
-| `/suicide` | 自杀，可配置消耗余额与死亡提示 | `essentials.suicide` |
-| `/armor get <玩家>` | 取走并保存玩家身上装备 | `essentials.armor` |
-| `/armor open <玩家>` | 打开已保存的玩家装备栏 | `essentials.armor` |
-| `/armor remove <玩家>` | 删除已保存的玩家装备栏 | `essentials.armor` |
-| `/equip <玩家> [HEAD\|CHEST\|LEGS\|FEET]` | 将手中物品与指定装备槽交换 | `essentials.equip` |
-| `/hat` | 将手中物品戴在头上 | `essentials.hat` |
-| `/burn <玩家> <秒>` | 点燃目标玩家指定秒数 | `essentials.burn` |
-| `/lightning [玩家]` | 在自己或目标玩家位置召唤闪电 | `essentials.lightning` |
-| `/nuke [玩家]` | 在目标玩家周围引爆 25 个 TNT | `essentials.nuke` |
-| `/explosion <玩家> [威力] [火焰] [破坏方块] [粒子]` | 在目标位置生成爆炸 | `essentials.explosion` |
-| `/superjump <水平速度> <垂直速度> [玩家]` | 给玩家一个朝视线方向的大跳 | `essentials.superjump` |
-| `/vector <x> <y> <z> [玩家]` | 直接设置玩家速度 | `essentials.vector` |
-| `/windcharge <玩家>` | 让玩家发射风弹 | `essentials.windcharge` |
-| `/fireball <玩家>` | 让玩家发射火球 | `essentials.fireball` |
-| `/arrow <玩家>` | 让玩家发射箭矢 | `essentials.arrow` |
-| `/spit <玩家>` | 让玩家发射羊驼口水 | `essentials.spit` |
-| `/tntcannon <玩家>` | 让玩家发射点燃的 TNT | `essentials.tntcannon` |
-| `/throwegg <玩家>` | 让玩家投掷鸡蛋 | `essentials.throwegg` |
-| `/throwpearl <玩家>` | 让玩家投掷末影珍珠 | `essentials.throwpearl` |
-| `/snowball <玩家>` | 让玩家投掷雪球 | `essentials.snowball` |
-| `/drop-soap <丢出者> <目标> [距离]` | 将目标传送到丢出者身后 | `essentials.drop-soap` |
-| `/burnher` | 在脚下生成一只燃烧的女巫 | `essentials.burnher` |
-| `/louis` | 掉落自己的头颅并死亡，可配置消耗余额 | `essentials.louis` |
-| `/mamba` | 将自己踢出服务器并广播 | `essentials.mamba` |
-| `/suicidebomb`、`/kamikaze` | 自爆并炸死周围实体 | `essentials.suicidebomb` |
-| `/tplogin toggle` | 切换是否使用固定上线位置 | `essentials.tplogin` |
-| `/respawn point toggle` | 切换是否使用固定复活位置 | `essentials.respawn.point` |
 
-## 权限
+### 玩家传送
 
-插件未在 `plugin.yml` 中声明权限节点，除标注为「由配置项定义」的节点外，默认值均为「未声明」，请通过服务端权限插件或 OP 分配。
-
-| 权限节点 | 说明 | 默认 |
+| 指令 | 说明 | 权限 |
 | --- | --- | --- |
-| `essentials.economy.baltop` | 查看积分排行榜 | 未声明 |
-| `essentials.economy.bal` | 查看自己的余额 | 未声明 |
-| `essentials.economy.bal.other` | 查看他人余额 | 未声明 |
-| `essentials.economy.set` | 设置玩家余额 | 未声明 |
-| `essentials.economy.give` | 给予玩家余额 | 未声明 |
-| `essentials.economy.take` | 扣除玩家余额 | 未声明 |
-| `essentials.economy.pay` | 使用 `/pay` 转账 | 未声明 |
-| `essentials.reload` | 重载插件 | 未声明 |
-| `essentials.say` | 使用 `/say` | 未声明 |
-| `essentials.clean` | 手动清理掉落物 | 未声明 |
-| `essentials.seen` | 查看玩家信息与 IP 记录 | 未声明 |
-| `essentials.list` | 查看在线名单 | 未声明 |
-| `essentials.kickall` | 踢出所有玩家 | 未声明 |
-| `essentials.invisible` | 切换隐身 | 未声明 |
-| `essentials.home` | 传送到家 | 未声明 |
-| `essentials.sethome` | 设置家 | 未声明 |
-| `essentials.delhome` | 删除家 | 未声明 |
-| `essentials.homes` | 列出自己的家 | 未声明 |
-| `essentials.setwarp` | 设置传送点 | 未声明 |
-| `essentials.delwarp` | 删除传送点 | 未声明 |
-| `essentials.warps` | 列出传送点 | 未声明 |
-| `essentials.warp` | 使用传送点 | 未声明 |
-| `essentials.setspawn` | 设置主城点 | 未声明 |
-| `essentials.spawn` | 传送到主城点 | 未声明 |
-| `essentials.tpa` | 发起 `/tpa` 请求 | 未声明 |
-| `essentials.tpahere` | 发起 `/tpahere` 请求 | 未声明 |
-| `essentials.tpacancel` | 取消传送请求 | 未声明 |
-| `essentials.tpaccept` | 接受传送请求 | 未声明 |
-| `essentials.tpdeny` | 拒绝传送请求 | 未声明 |
-| `essentials.tpignore` | 屏蔽玩家传送请求 | 未声明 |
-| `essentials.tptoggle` | 切换接收传送请求 | 未声明 |
-| `essentials.tpauto` | 切换自动接受传送请求 | 未声明 |
-| `essentials.tphere` | 强制拉人 | 未声明 |
-| `essentials.back` | 返回上一位置 | 未声明 |
-| `essentials.chrono.stasis` | 定身玩家 | 未声明 |
-| `essentials.space.exchange` | 交换玩家位置 | 未声明 |
-| `essentials.blink` | 让玩家闪现 | 未声明 |
-| `essentials.repair` | 修复物品 | 未声明 |
-| `essentials.enderchest` | 打开自己的末影箱 | 未声明 |
-| `essentials.enderchest.other` | 打开他人末影箱 | 未声明 |
-| `essentials.inventory.other` | 打开他人背包 | 未声明 |
-| `essentials.trash` | 打开垃圾桶 | 未声明 |
-| `essentials.workbench` | 打开工作台 | 未声明 |
-| `essentials.workbench.other` | 为他人打开工作台 | 未声明 |
-| `essentials.anvil` | 打开铁砧 | 未声明 |
-| `essentials.anvil.other` | 为他人打开铁砧 | 未声明 |
-| `essentials.cartographytable` | 打开制图台 | 未声明 |
-| `essentials.cartographytable.other` | 为他人打开制图台 | 未声明 |
-| `essentials.grindstone` | 打开砂轮 | 未声明 |
-| `essentials.grindstone.other` | 为他人打开砂轮 | 未声明 |
-| `essentials.loom` | 打开织布机 | 未声明 |
-| `essentials.loom.other` | 为他人打开织布机 | 未声明 |
-| `essentials.smithingtable` | 打开锻造台 | 未声明 |
-| `essentials.smithingtable.other` | 为他人打开锻造台 | 未声明 |
-| `essentials.stonecutter` | 打开切石机 | 未声明 |
-| `essentials.stonecutter.other` | 为他人打开切石机 | 未声明 |
-| `essentials.give` | 给予原版物品 | 未声明 |
-| `essentials.clear` | 清空或移除背包物品 | 未声明 |
-| `essentials.hgive` | 复制手中物品给玩家 | 未声明 |
-| `essentials.hdrop` | 丢弃他人物品 | 未声明 |
-| `essentials.hclear` | 消耗他人物品 | 未声明 |
-| `essentials.spawner` | 给予刷怪笼 | 未声明 |
-| `essentials.spawner.<实体名>` | 放置对应实体的刷怪笼（实体名小写） | 未声明 |
-| `essentials.spawm-drops` | 在玩家位置生成掉落物 | 未声明 |
-| `essentials.sell` | 出售手中物品 | 未声明 |
-| `essentials.all` | 出售背包内同类物品 | 未声明 |
-| `essentials.gamemode.survival` | 切换自己为生存模式 | 未声明 |
-| `essentials.gamemode.survival.others` | 切换他人为生存模式 | 未声明 |
-| `essentials.gamemode.creative` | 切换自己为创造模式 | 未声明 |
-| `essentials.gamemode.creative.others` | 切换他人为创造模式 | 未声明 |
-| `essentials.gamemode.adventure` | 切换自己为冒险模式 | 未声明 |
-| `essentials.gamemode.adventure.others` | 切换他人为冒险模式 | 未声明 |
-| `essentials.gamemode.spectator` | 切换自己为旁观模式 | 未声明 |
-| `essentials.gamemode.spectator.others` | 切换他人为旁观模式 | 未声明 |
-| `essentials.effect.give` | 给予药水效果 | 未声明 |
-| `essentials.effect.clear` | 清除药水效果 | 未声明 |
-| `essentials.enchant.give` | 添加附魔 | 未声明 |
-| `essentials.enchant.clear` | 清除附魔 | 未声明 |
-| `essentials.heal` | 治疗自己 | 未声明 |
-| `essentials.heal.other` | 治疗他人 | 未声明 |
-| `essentials.feed` | 恢复自己的饥饿度 | 未声明 |
-| `essentials.feed.other` | 恢复他人饥饿度 | 未声明 |
-| `essentials.feed.add` | 增加玩家饥饿度 | 未声明 |
-| `essentials.fly` | 切换自己的飞行 | 未声明 |
-| `essentials.fly.other` | 切换他人飞行 | 未声明 |
-| `essentials.suicide` | 使用 `/suicide` | 未声明 |
-| `essentials.armor` | 管理玩家装备栏 | 未声明 |
-| `essentials.equip` | 为玩家穿戴手持物品 | 未声明 |
-| `essentials.hat` | 将物品戴在头上 | 未声明 |
-| `essentials.burn` | 点燃玩家 | 未声明 |
-| `essentials.lightning` | 召唤闪电 | 未声明 |
-| `essentials.nuke` | 核爆 | 未声明 |
-| `essentials.explosion` | 制造爆炸 | 未声明 |
-| `essentials.superjump` | 大跳 | 未声明 |
-| `essentials.vector` | 设置玩家速度 | 未声明 |
-| `essentials.windcharge` | 发射风弹 | 未声明 |
-| `essentials.fireball` | 发射火球 | 未声明 |
-| `essentials.arrow` | 发射箭矢 | 未声明 |
-| `essentials.spit` | 发射羊驼口水 | 未声明 |
-| `essentials.tntcannon` | 发射 TNT | 未声明 |
-| `essentials.throwegg` | 投掷鸡蛋 | 未声明 |
-| `essentials.throwpearl` | 投掷末影珍珠 | 未声明 |
-| `essentials.snowball` | 投掷雪球 | 未声明 |
-| `essentials.drop-soap` | 丢肥皂 | 未声明 |
-| `essentials.burnher` | 烧死女巫 | 未声明 |
-| `essentials.louis` | 使用 `/louis` | 未声明 |
-| `essentials.mamba` | 使用 `/mamba` | 未声明 |
-| `essentials.suicidebomb` | 自爆 | 未声明 |
-| `essentials.tplogin` | 切换固定上线点 | 未声明 |
-| `essentials.respawn.point` | 切换固定复活点 | 未声明 |
-| `essentials.home.amount.<数量>` | 提升可设置的家数量上限 | 由 `home.amount-permission` 定义 |
-| `essentials.fastopen.shulker` | 左键快速打开潜影盒 | 由 `fast-open-shulker-permission` 定义 |
-| `essentials.repair.bypass.economy` | 修复不消耗余额 | 由 `repair.economy.bypass-permission` 定义 |
-| `essentials.louis.bypass.economy` | `/louis` 不消耗余额 | 由 `louis.economy.bypass-permission` 定义 |
-| `essentials.suicide.bypass.economy` | `/suicide` 不消耗余额 | 由 `suicide.economy.bypass-permission` 定义 |
-| `essentials.feed.bypass.economy` | `/feed` 不消耗余额 | 由 `feed.economy.bypass-permission` 定义 |
-| `essentials.heal.bypass.economy` | `/heal` 不消耗余额 | 由 `heal.economy.bypass-permission` 定义 |
+| `/tpa <玩家>` | 请求传送到对方 | `essentials.tpa` |
+| `/tpahere <玩家>` | 请求对方传送到自己 | `essentials.tpahere` |
+| `/tpaccept [玩家]` | 接受传送请求；有多条时用带参数形式指定 | `essentials.tpaccept` |
+| `/tpdeny [玩家]` | 拒绝传送请求；同上 | `essentials.tpdeny` |
+| `/tpacancel <玩家>` | 取消自己发出的请求 | `essentials.tpacancel` |
+| `/tpignore <玩家>` | 屏蔽 / 取消屏蔽某玩家的请求 | `essentials.tpignore` |
+| `/tptoggle` | 切换“不接收任何请求” | `essentials.tptoggle` |
+| `/tpauto` | 切换自动同意 | `essentials.tpauto` |
+| `/tphere <玩家>` | 强制把玩家传送到自己位置 | `essentials.tphere` |
+| `/back` | 返回上一次传送前的位置 | `essentials.back` |
 
-## 配置文件
+### 物品与背包
 
-插件运行后会在 `plugins/TorosamyEssential/` 生成以下文件：
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/give <玩家> <物品> [数量] [是否提示]` | 给予原版物品 | `essentials.give` |
+| `/give hand <数量> <玩家> [是否提示]` | 复制手上的物品给玩家 | `essentials.give` |
+| `/give drop <物品> <玩家> [数量]` | 在玩家脚下生成掉落物 | `essentials.give` |
+| `/give spawner <玩家> <实体> [数量] [是否提示]` | 给予指定实体的刷怪笼 | `essentials.give` |
+| `/clear` | 清空自己的背包 | `essentials.clear` |
+| `/clear <玩家>` | 清空指定玩家背包 | `essentials.clear` |
+| `/clear <玩家> <物品> <数量>` | 从背包移除指定数量物品 | `essentials.clear` |
+| `/clear hand <玩家> [数量]` | 消耗玩家手中物品（数量省略则整只） | `essentials.clear` |
+| `/drop hand <玩家> [数量]` | 让玩家丢出手中物品（数量省略则整只） | `essentials.drop.hand` |
+| `/sell hand` | 出售手中物品 | `essentials.sell.hand` |
+| `/sell all` | 出售背包中同材质的物品 | `essentials.sell.all` |
+| `/repair`、`/repair hand` | 修复手中物品 | `essentials.repair` |
+| `/repair all` | 修复背包中所有可修复物品（按件计费） | `essentials.repair` |
+| `/armor get <玩家>` | 取走并保存目标玩家的装备 | `essentials.armor` |
+| `/armor open <玩家>` | 打开已保存的装备栏 | `essentials.armor` |
+| `/armor remove <玩家>` | 删除已保存的装备栏 | `essentials.armor` |
+| `/equip <玩家> [HEAD\|CHEST\|LEGS\|FEET]` | 把手持物品与指定装备槽交换 | `essentials.equip` |
+| `/hat` | 把手持物品戴到头上 | `essentials.hat` |
 
-- `config.yml`：主配置
-- `lang.yml`：所有提示文本、可点击消息的悬浮与执行内容及消息格式
-- `warps.yml`：`warps` 传送点与 `spawn` 主城点坐标
-- `worth.yml`：按 `Material` 名称配置的收购价，默认全为 `0.0`
-- `userdata/<玩家名>.yml`：玩家余额、家、登录/退出时间、IP 与开关项
+### 容器
 
-`config.yml` 主要配置项：
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/ec [玩家]` | 打开自己 / 指定玩家的末影箱 | `essentials.enderchest` / 他人 `essentials.enderchest.other` |
+| `/inv <玩家>` | 查看指定玩家的背包 | `essentials.inventory.other` |
+| `/trash` | 打开 54 格临时垃圾桶（关闭即清空） | `essentials.trash` |
+| `/wb [玩家]` | 工作台 | `essentials.workbench` / 他人 `.other` |
+| `/anvil [玩家]` | 铁砧 | `essentials.anvil` / 他人 `.other` |
+| `/cartographytable [玩家]` | 制图台 | `essentials.cartographytable` / 他人 `.other` |
+| `/grindstone [玩家]` | 砂轮 | `essentials.grindstone` / 他人 `.other` |
+| `/loom [玩家]` | 织布机 | `essentials.loom` / 他人 `.other` |
+| `/smithingtable [玩家]` | 锻造台 | `essentials.smithingtable` / 他人 `.other` |
+| `/stonecutter [玩家]` | 切石机 | `essentials.stonecutter` / 他人 `.other` |
+
+### 状态与属性
+
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/gm <模式> [玩家]` | 切换游戏模式，别名 `/gamemode`，模式可用 `survival`/`creative`/`adventure`/`spectator` 或 `0`~`3` | 对应 `essentials.gamemode.<模式>`，对他人为 `.others` |
+| `/fly`、`/fly <玩家>` | 切换自己 / 目标玩家的飞行 | `essentials.fly` / 他人 `essentials.fly.other` |
+| `/fly <玩家> on\|off [是否提示]` | 直接开启 / 关闭目标玩家飞行 | `essentials.fly.other` |
+| `/heal`、`/heal <玩家>` | 恢复生命、饥饿度并清除药水效果 | `essentials.heal` / 他人 `essentials.heal.other` |
+| `/feed` | 为自己恢复饥饿度（计费） | `essentials.feed` |
+| `/feed add <玩家> [饱食度] [饱和度]` | 增加玩家饥饿度（计费） | `essentials.feed.add` |
+| `/feed set <玩家> [饱食度] [饱和度]` | 直接设置玩家饥饿度（计费） | `essentials.feed.other` |
+| `/effect give <玩家> <药水> <秒> [等级] [环境] [粒子] [图标] [是否提示]` | 施加药水效果，秒数小于 1 表示永久 | `essentials.effect.give` |
+| `/effect clear <玩家> [药水] [是否提示]` | 清除药水效果（`all` 表示全部） | `essentials.effect.clear` |
+| `/enchant give <玩家> <附魔> [等级] [是否提示] [允许自定义物品]` | 给手上物品加附魔 | `essentials.enchant.give` |
+| `/enchant clear <玩家> [附魔] [是否提示] [允许自定义物品]` | 清除手上物品附魔 | `essentials.enchant.clear` |
+| `/anchor login toggle` | 切换固定上线位置 | `essentials.anchor.login` |
+| `/anchor respawn toggle` | 切换固定复活位置 | `essentials.anchor.respawn` |
+
+### 娱乐与整蛊
+
+| 指令 | 说明 | 权限 |
+| --- | --- | --- |
+| `/suicide` | 自杀（可配置扣费与死亡文案） | `essentials.suicide` |
+| `/burn <玩家> <秒>` | 点燃玩家 | `essentials.burn` |
+| `/lightning [玩家]` | 召唤闪电 | `essentials.lightning` |
+| `/nuke [玩家]` | 在目标周围引爆 25 个 TNT | `essentials.nuke` |
+| `/explosion <玩家> [威力] [火焰] [破坏方块] [粒子]` | 在目标位置爆炸 | `essentials.explosion` |
+| `/superjump <水平速度> <垂直速度> [玩家]` | 朝视线方向大跳 | `essentials.superjump` |
+| `/vector <x> <y> <z> [玩家]` | 直接设置玩家速度 | `essentials.vector` |
+| `/windcharge` / `/fireball` / `/arrow` / `/spit` / `/tntcannon` / `/throwegg` / `/throwpearl` / `/snowball` `<玩家>` | 让玩家发射对应投掷物 | `essentials.<对应名称>` |
+| `/soap <玩家> <目标> [距离]` | 把目标传到指定玩家身后（距离 1~10） | `essentials.soap` |
+| `/chrono-stasis <玩家> <秒> [是否提示]` | 时停玩家（最长 120 秒） | `essentials.chrono-stasis` |
+| `/space-exchange <玩家> <目标>` | 交换两名玩家的位置 | `essentials.space-exchange` |
+| `/blink <玩家> <距离>` | 让玩家朝视线闪现（最长 50 格） | `essentials.blink` |
+| `/burnher` | 在脚下生成会燃烧 2 分钟的女巫 | `essentials.burnher` |
+| `/louis` | 掉落自己的头颅并死亡（可扣费） | `essentials.louis` |
+| `/suicidebomb`、`/kamikaze` | 原地自爆并炸伤周围玩家 | `essentials.suicidebomb` |
+| `/mamba` | 把自己“肘”出服务器 | `essentials.mamba` |
+
+### 其他权限
+
+| 权限 | 说明 |
+| --- | --- |
+| `essentials.invisible` | 使用 `/v` |
+| `essentials.invisible.see` | 能看见处于隐身状态的玩家（建议给管理组） |
+| `essentials.invisible.effect` | 隐身时额外附带隐身药水效果（盔甲可见性也随之改变） |
+| `essentials.spawner.<实体名>` | 放置带该实体的刷怪笼，例如 `essentials.spawner.zombie` |
+| `essentials.home.amount.<数量>` | 家的数量上限档位，与 `home.default-amount`、`home.max-amount` 配合 |
+| `essentials.repair.bypass.economy` 等 | 跳过对应指令的经济扣费（见 `config.yml`） |
+| `essentials.teleport.cooldown.bypass` | TorosamyCore 的传送倒计时绕过权限（本插件所有倒计时传送通用） |
+
+## config.yml
 
 ```yaml
 economy:
-  min-amount: 0.0            # 余额下限
-  max-amount: 9.9999999E7    # 余额上限
-  currency-symbol: $         # 货币符号
-  baltop-during: 300         # 排行榜缓存时间（秒）
-
-home:
-  default-amount: 3          # 默认可设置的家数量
-  max-amount: 10             # 权限可提升到的最大数量
-  amount-permission: essentials.home.amount.<amount>
-
+  min-amount: 0.0
+  max-amount: 1000000000.0
+  currency-symbol: $
+  balance-top-during: 300
+  take-over: false
 teleport:
-  cooldown: 3                # 传送读秒
-teleport-request:
-  valid-duration: 120        # 传送请求有效期（秒）
-
-give-more-item-drop-ground: true   # 背包满时多余物品掉落在脚下
-worth-system-enable: true          # 是否启用 worth.yml 收购价
-spawn-protect-radius: 200          # 主城保护半径
-clean-drops-enable: false          # 是否定时清理掉落物
-clean-drops-seconds: 300
-clean-drops-remind-seconds: 30
+  teleport-wait-seconds: 3
+  request-valid-duration: 120
+home:
+  default-amount: 3
+  max-amount: 10
+  amount-permission: essentials.home.amount.<amount>
 ```
 
-另有 `repair`、`louis`、`suicide`、`feed`、`heal` 等段落的 `economy.enable`、`bypass-permission`、`amount` 用于控制对应指令的扣费；`tp-login` 与 `respawn-point` 段落的 `enable`、`world`、`x`、`y`、`z`、`yaw`、`pitch` 用于配置固定上线点与复活点；`say` 控制 `/say` 的广播格式，`ball-speed` 控制发射物速度，`suicide-bomb-power`、`suicide-bomb-reason` 控制 `/suicidebomb` 的威力与死亡提示，`fast-open-shulker-permission` 指定快速打开潜影盒所需权限。
+| 配置项 | 说明 |
+| --- | --- |
+| `economy.min-amount` / `max-amount` | 余额下限 / 上限，超出范围的增减会被拒绝 |
+| `economy.currency-symbol` | 货币符号，显示在金额前 |
+| `economy.balance-top-during` | 排行榜缓存时间（秒），期间内重复查询不重算 |
+| `economy.take-over` | 服务器已有其它经济插件时，是否以最高优先级接管 Vault 经济服务；默认 `false`（只告警不注册） |
+| `teleport.teleport-wait-seconds` | 传送倒计时秒数 |
+| `teleport.request-valid-duration` | `tpa` 请求的有效期（秒） |
+| `home.default-amount` / `max-amount` | 家的默认数量与最大档位 |
+| `home.amount-permission` | 家的数量档位权限模板，`<amount>` 会被替换成数字 |
+
+其余配置：
+
+| 配置项 | 说明 |
+| --- | --- |
+| `louis` / `suicide` / `feed` / `heal` / `repair` | 经济扣费配置组：`economy-enable`（是否启用）、`economy-amount`（金额）、`economy-bypass-permission`（免扣费权限） |
+| `tp-login` | 固定上线位置：`enable`、`default-enable`、`location` |
+| `respawn-point` | 固定复活位置：同上 |
+| `spawn` | 主城坐标（`/setspawn` 会写回这里） |
+| `give-more-item-drop-ground` | 给予物品时背包已满，`true` 掉在脚下、`false` 直接丢失 |
+| `worth-system-enable` | 是否启用收购系统（`/sell`） |
+| `worth.yml` | 材质 → 单价，`-1` 表示不收 |
+| `spawn-protect-radius` | 主城保护半径：范围内的玩家受到的实体伤害会被取消，`0` 表示关闭 |
+| `suicide-bomb-power` / `suicide-bomb-reason` | `/suicidebomb` 的爆炸威力与随机死亡文案 |
+| `ball-speed` | 投掷物指令（风弹、火球、箭等）的初速度 |
+| `say` | `/say` 输出的多行模板，`%message%` 为玩家输入的内容，支持 MiniMessage |
+
+## lang.yml
+
+所有玩家可见文本都在 `lang.yml`，支持 `&` 颜色代码与 PlaceholderAPI 变量。常用占位符：
+
+| 占位符 | 说明 |
+| --- | --- |
+| `%player_name%` | 相关玩家名（插件已显式替换，不依赖 PAPI 扩展） |
+| `%amount%` / `%now_amount%` | 本次数量 / 当前余额 |
+| `%item%` / `%home_name%` / `%warp_name%` / `%entity%` | 物品、家名、传送点名、实体名 |
+| `%expired%` / `%seconds%` / `%time%` | 剩余秒数 / 秒数 / 时间 |
+| `%holder%` / `%list%` / `%now%` / `%rank%` | 列表内容、在线名单、在线人数、排名 |
+
+## 数据文件
+
+| 文件 | 说明 |
+| --- | --- |
+| `userdata/<玩家名>.yml` | 玩家数据：`money`、`ip`、`homes`、`teleport-ignored`、`teleport-silence`、`auto-accept-teleport`、`invisible`、`tp-login`、`respawn-point`、`last-location`、`logout-location`、`last-login-time`、`last-logout-time` |
+| `warps.yml` | 传送点：名称 → 坐标 |
+| `worth.yml` | 收购价：材质名 → 单价 |
+| `config.yml` / `lang.yml` | 插件配置与文案 |
+
+> 玩家数据以**游戏名**为主键（适配第三方登录 / 同名登录的服务器），改名会导致数据分裂。
+
+## 行为说明
+
+- **经济**：通过 Vault 对外提供；`/eco`、`/pay`、`/sell` 与第三方插件的 Vault 调用读写同一份余额。玩家数据在退出与关服时落盘。
+- **传送**：`tpa`/`tpahere` 每位玩家同时只会有一条对外请求，重新发起会自动取消旧请求并通知双方；对方已向你发过请求时不能再向对方发起。收到的请求超过一条时，用 `/tpaccept <玩家>`、`/tpdeny <玩家>` 指定。
+- **隐身**：`/v` 对没有 `essentials.invisible.see` 的玩家隐藏自己；拥有 `essentials.invisible.effect` 时额外附加隐身药水。隐身状态会持久化，重进服务器自动恢复。
+- **/ess reload**：默认只重载配置、传送点与收购价；需要重新读取所有玩家数据时执行 `/ess reload true`（会丢弃当前内存中尚未落盘的改动）。
+- 掉落物自动清理、快捷打开潜影盒、`/add-feed`、`/hgive`、`/spawn-drops` 等旧功能已移除。
 
 ## 常见问题
 
-**Q：如何修改货币名称与余额上下限？**
-修改 `config.yml` 中 `economy.currency-symbol`、`economy.min-amount`、`economy.max-amount`，然后执行 `/ess reload`。
+**Q：/bal 显示 0，但我设置过余额？**
+先确认 `/eco give` 的目标名字与实际登录名完全一致（数据以游戏名为主键），再确认 `economy.max-amount` 没有被设得过小导致入账失败。
 
-**Q：为什么设置不了更多的家？**
-从 `home.max-amount` 开始向下查找玩家拥有的 `essentials.home.amount.<数量>` 权限，未找到时使用 `home.default-amount`。
+**Q：玩家提示“没有权限”，但我给了 `essentials.give`？**
+`/give spawner` 只是发放；**放置**刷怪笼还需要 `essentials.spawner.<实体名>`。
 
-**Q：`/sell` 提示「该物品没有设置对应的系统收购价格」？**
-`/sell` 只对 TorosamyCore 自定义物品生效，并且需要在 `worth.yml` 中按物品材质填写非 0 价格。
+**Q：`/v` 之后管理组也看不到我？**
+管理组需要 `essentials.invisible.see`。
 
-**Q：修改配置后需要重启吗？**
-执行 `/ess reload` 会重新加载 `config.yml`、`lang.yml`、`warps.yml`、`worth.yml` 与玩家数据，无需重启。
+**Q：`/home`、`/spawn` 一直提示“传送地点不安全”？**
+目标世界没有加载，或坐标所在世界已被卸载。确认 `config.yml` 里的世界名与服务端一致。
 
-**Q：玩家数据保存在哪里？**
-保存在 `plugins/TorosamyEssential/userdata/<玩家名>.yml`，玩家退出时写入，插件关闭时也会统一保存。
+**Q：`/pay` 后对方的钱没变化？**
+确认对方账户存在（`/bal <玩家>` 能查到），并检查是否配置了 `economy.max-amount` 上限。
+
+**Q：`/sell` 提示没有收购价？**
+需要在 `worth.yml` 里给对应材质填价格（`-1` 视为不收）；另外 `/sell` 只处理非自定义的普通物品。
+
+## License
+
+[GPL-3.0 license](./LICENSE)
