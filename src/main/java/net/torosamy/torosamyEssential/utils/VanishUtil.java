@@ -32,7 +32,7 @@ public final class VanishUtil {
             if (viewer.equals(vanished) || viewer.hasPermission(SEE_PERMISSION)) {
                 continue;
             }
-            viewer.hidePlayer(TorosamyEssential.instance, vanished);
+            viewer.hidePlayer(TorosamyEssential.getInstance(), vanished);
         }
 
         if (!vanished.hasPermission(EFFECT_PERMISSION)) {
@@ -56,7 +56,7 @@ public final class VanishUtil {
 
     public static void remove(Player vanished) {
         for (Player viewer : Bukkit.getOnlinePlayers()) {
-            viewer.showPlayer(TorosamyEssential.instance, vanished);
+            viewer.showPlayer(TorosamyEssential.getInstance(), vanished);
         }
 
         if (APPLIED_EFFECTS.remove(vanished.getName())) {
@@ -79,7 +79,7 @@ public final class VanishUtil {
                 continue;
             }
 
-            viewer.hidePlayer(TorosamyEssential.instance, vanished);
+            viewer.hidePlayer(TorosamyEssential.getInstance(), vanished);
         }
     }
 

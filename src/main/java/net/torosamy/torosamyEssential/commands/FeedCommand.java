@@ -44,7 +44,7 @@ public class FeedCommand {
         }
 
         MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.feed;
-        if (!TorosamyEssential.economy.cost(costPlayer, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(costPlayer, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
             return;
         }
 

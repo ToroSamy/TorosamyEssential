@@ -54,14 +54,14 @@ public class EconomyCommand {
 
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.balanceTopUpdating));
 
-        Bukkit.getScheduler().runTaskAsynchronously(TorosamyEssential.instance, () -> {
+        Bukkit.getScheduler().runTaskAsynchronously(TorosamyEssential.getInstance(), () -> {
             try {
                 EconomyTop.updateTopList();
             } finally {
                 EconomyTop.endUpdate();
             }
             // 消息必须回到主线程发送
-            Bukkit.getScheduler().runTask(TorosamyEssential.instance, () -> displayBalanceTop(sender, pageNumber));
+            Bukkit.getScheduler().runTask(TorosamyEssential.getInstance(), () -> displayBalanceTop(sender, pageNumber));
         });
     }
 
@@ -99,7 +99,7 @@ public class EconomyCommand {
             String message = ConfigUtil.langConfig.balanceTopEntry
                     .replace("%rank%", String.valueOf(i + 1))
                     .replace("%player_name%", top.getName())
-                    .replace("%amount%", TorosamyEssential.economy.format(top.getMoney()));
+                    .replace("%amount%", TorosamyEssential.getEconomy().format(top.getMoney()));
 
             sender.sendMessage(MessageUtil.component(message));
         }
@@ -127,7 +127,7 @@ public class EconomyCommand {
             return;
         }
 
-        double balance = TorosamyEssential.economy.getBalance(playerName);
+        double balance = TorosamyEssential.getEconomy().getBalance(playerName);
         
         sender.sendMessage(InfoUtil.economyMessage(ConfigUtil.langConfig.economyBal, playerName, balance));
     }
@@ -156,7 +156,7 @@ public class EconomyCommand {
     @Permission("essentials.economy.give")
     @CommandDescription("给予玩家一定经济")
     public void giveEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount, @Argument("message")@Default("true") boolean message, @Argument("log")@Default("true") boolean log) {
-        EconomyResponse response = TorosamyEssential.economy.depositPlayer(playerName, amount);
+        EconomyResponse response = TorosamyEssential.getEconomy().depositPlayer(playerName, amount);
 
         if (message) {
             Component component = InfoUtil.economyMessage(response.errorMessage, playerName, amount);
@@ -178,7 +178,7 @@ public class EconomyCommand {
     @Permission("essentials.economy.take")
     @CommandDescription("取走玩家一定经济")
     public void takeEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount, @Argument("message")@Default("true") boolean message, @Argument("log")@Default("true") boolean log) {
-        EconomyResponse response = TorosamyEssential.economy.withdrawPlayer(playerName, amount);
+        EconomyResponse response = TorosamyEssential.getEconomy().withdrawPlayer(playerName, amount);
 
         if (message) {
             Component component = InfoUtil.economyMessage(response.errorMessage, playerName, amount);
@@ -207,7 +207,7 @@ public class EconomyCommand {
         }
 
 
-        TorosamyEconomy economy = TorosamyEssential.economy;
+        TorosamyEconomy economy = TorosamyEssential.getEconomy();
 
 
         if (!economy.has(player.getName(), amount)) {

@@ -22,7 +22,7 @@ public class SpawnCommand {
     public void setSpawn(Player player) {
         ConfigUtil.mainConfig.spawn = player.getLocation();
 
-        ConfigFile file = new ConfigFile(TorosamyEssential.instance, "config.yml", List.of());
+        ConfigFile file = new ConfigFile(TorosamyEssential.getInstance(), "config.yml", List.of());
         YamlConfiguration config = file.getConfig();
         ConfigurationSection section = TorosamyCoreAPI.getConfig(ConfigUtil.mainConfig.spawn);
         config.set("spawn", section);
@@ -40,6 +40,6 @@ public class SpawnCommand {
             return;
         }
 
-        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.spawn);
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, ConfigUtil.mainConfig.spawn);
     }
 }

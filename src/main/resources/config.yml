@@ -31,7 +31,9 @@ repair:
 
 teleport:
   teleport-wait-seconds: 3
+  teleport-wait-bypass-permission: essentials.teleport.cooldown.bypass
   request-valid-duration: 120
+
 
 home:
   default-amount: 3

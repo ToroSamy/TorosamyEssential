@@ -38,7 +38,7 @@ public class HomeCommand {
             return;
         }
 
-        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, home);
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, home);
     }
 
     @Command(value = "delhome")
@@ -83,7 +83,7 @@ public class HomeCommand {
 
         Location location = userdata.getHome(home);
 
-        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, location);
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, location);
     }
 
     @Command(value = "homes")

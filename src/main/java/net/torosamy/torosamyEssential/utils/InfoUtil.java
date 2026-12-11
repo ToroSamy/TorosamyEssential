@@ -72,7 +72,7 @@ public class InfoUtil {
     }
 
     public static Component balanceTopMessage(@NonNull String text, int totalPage, int nowPage, int nextPage) {
-        String message = text.replace("%update_time%", MessageUtil.formatTimestamp(EconomyTop.getUpdateTime()))
+        String message = text.replace("%update_time%", MessageUtil.pareTimestamp(EconomyTop.getUpdateTime()))
                 .replace("%now_page%", String.valueOf(nowPage))
                 .replace("%total_page%", Integer.toString(totalPage))
                 .replace("%total_money%", EconomyTop.getTotalMoney())
@@ -86,16 +86,16 @@ public class InfoUtil {
     }
 
     public static Component economyMessage(@NonNull String text, @NonNull String playerName, double amount) {
-        return economyMessage(text, playerName, TorosamyEssential.economy.getBalance(playerName), amount);
+        return economyMessage(text, playerName, TorosamyEssential.getEconomy().getBalance(playerName), amount);
     }
 
     public static Component economyMessage(@NonNull String text, @NonNull Player player, double amount) {
-        return economyMessage(text, player.getName(), TorosamyEssential.economy.getBalance(player.getName()), amount);
+        return economyMessage(text, player.getName(), TorosamyEssential.getEconomy().getBalance(player.getName()), amount);
     }
 
 
     public static Component economyMessage(@NonNull String text, @NonNull String playerName, double nowAmount, double amount) {
-        TorosamyEconomy economy = TorosamyEssential.economy;
+        TorosamyEconomy economy = TorosamyEssential.getEconomy();
 
         return MessageUtil.component(text
                 .replace("%player_name%",playerName)

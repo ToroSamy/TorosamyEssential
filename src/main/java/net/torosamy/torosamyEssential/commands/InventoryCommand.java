@@ -55,7 +55,7 @@ public class InventoryCommand {
     @CommandDescription("打开一个临时的垃圾桶容器")
     public void openTrash(Player player) {
         
-        Inventory trashInventory = Bukkit.createInventory(null, 54, MessageUtil.format(ConfigUtil.langConfig.trashTitle));
+        Inventory trashInventory = Bukkit.createInventory(null, 54, MessageUtil.component(ConfigUtil.langConfig.trashTitle));
         
         player.openInventory(trashInventory);
     }

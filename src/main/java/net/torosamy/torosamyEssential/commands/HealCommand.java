@@ -29,7 +29,7 @@ public class HealCommand {
 
         MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.heal;
 
-        if (!TorosamyEssential.economy.cost(commandSender, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(commandSender, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
             return;
         }
 

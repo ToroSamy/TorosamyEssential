@@ -1,10 +1,13 @@
 package net.torosamy.torosamyEssential;
 
 import net.milkbowl.vault.economy.Economy;
+import net.torosamy.torosamyCore.TorosamyCore;
+import net.torosamy.torosamyCore.request.RequestManager;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.api.TorosamyEconomy;
 import net.torosamy.torosamyEssential.data.Userdata;
+import net.torosamy.torosamyEssential.teleport.TeleportRequest;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.ListenerUtil;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
@@ -15,9 +18,9 @@ import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
 public final class TorosamyEssential extends JavaPlugin {
-    public static TorosamyEssential instance;
-    
-    public static TorosamyEconomy economy;
+    private static TorosamyEssential instance;
+
+    private static TorosamyEconomy economy;
     
     @Override
     public void onEnable() {
@@ -61,6 +64,7 @@ public final class TorosamyEssential extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        RequestManager.clear(TeleportRequest.class);
         // 正常关服时玩家早已在 PlayerQuitEvent 里保存过一次, 这里的循环主要服务于
         // /reload 这类"玩家仍在线、不会触发退出事件"的关闭方式, 因此刻意保留两条保存路径
         for (Player onlinePlayer : Bukkit.getOnlinePlayers()) {
@@ -74,5 +78,13 @@ public final class TorosamyEssential extends JavaPlugin {
         EssentialAPI.save();
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c插件 &eTorosamyEssential &c成功关闭喵~"));
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&c作者 &eTorosamy|yweiyang"));
+    }
+
+    public static TorosamyEconomy getEconomy() {
+        return economy;
+    }
+
+    public static TorosamyEssential getInstance() {
+        return instance;
     }
 }

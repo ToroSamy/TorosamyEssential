@@ -6,7 +6,7 @@ import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.commands.*;
 
 public class CommandUtil {
-    private static final CommandManager commandManager = new CommandManager(TorosamyEssential.instance);
+    private static final CommandManager commandManager = new CommandManager(TorosamyEssential.getInstance());
 
     public static final AdminCommand ADMIN_COMMAND = new AdminCommand();
     public static final AnchorCommand ANCHOR_COMMAND = new AnchorCommand();

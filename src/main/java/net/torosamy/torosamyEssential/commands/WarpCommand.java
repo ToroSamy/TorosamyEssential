@@ -86,13 +86,13 @@ public class WarpCommand {
             return;
         }
 
-        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, warps.get(warpName));
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, warps.get(warpName));
     }
 
     public void load() {
         warps.clear();
 
-        YamlConfiguration config = new ConfigFile(TorosamyEssential.instance, "warps.yml").getConfig();
+        YamlConfiguration config = new ConfigFile(TorosamyEssential.getInstance(), "warps.yml").getConfig();
 
 
 
@@ -107,7 +107,7 @@ public class WarpCommand {
     }
     
     public void save() {
-        ConfigFile configFile = new ConfigFile(TorosamyEssential.instance, "warps.yml");
+        ConfigFile configFile = new ConfigFile(TorosamyEssential.getInstance(), "warps.yml");
 
         YamlConfiguration config = new YamlConfiguration();
 

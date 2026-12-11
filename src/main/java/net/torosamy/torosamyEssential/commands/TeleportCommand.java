@@ -14,8 +14,6 @@ import org.bukkit.entity.Player;
 import org.incendo.cloud.annotations.*;
 import org.jspecify.annotations.Nullable;
 
-import java.util.List;
-
 public class TeleportCommand {
     @Command(value = "tpa <player>")
     @Permission("essentials.tpa")
@@ -37,18 +35,8 @@ public class TeleportCommand {
             return;
         }
 
-        RequestManager manager = RequestManager.getInstance();
 
-        // 同一发送者已有未处理的请求时, 先取消旧的并通知双方, 再用新请求替换
-        TeleportRequest oldRequest = manager.getRequestBySenderName(sender.getName(), TeleportRequest.class);
-
-        if (oldRequest != null) {
-            manager.cancelRequest(oldRequest);
-        }
-
-        TeleportRequest request = new TeleportRequest(sender, receiver, tpHere);
-
-        if (!manager.sendRequest(request, TeleportRequest.class)) {
+        if (!RequestManager.sendRequest(new TeleportRequest(sender, receiver, tpHere))) {
             return;
         }
 
@@ -56,16 +44,10 @@ public class TeleportCommand {
             return;
         }
 
-        // 直接接受刚发出的这条请求, 不再按接收者反查, 避免命中别人发来的请求
-        manager.acceptRequest(request);
+        RequestManager.acceptRequest(receiver.getName(), sender.getName(), TeleportRequest.class);
     }
 
     private boolean teleportApply(Player sender, Player receiver) {
-        if (sender.getName().equals(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
-            return false;
-        }
-
         Userdata senderUserdata = EssentialAPI.getUserdata(sender);
 
         if (senderUserdata.isTeleportRequestSilence()) {
@@ -76,17 +58,17 @@ public class TeleportCommand {
         Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
 
         if (receiverUserdata.isTeleportRequestSilence()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSenderSilence));
+            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportOtherSilence));
             return false;
         }
 
         if (receiverUserdata.isIgnoredTeleport(sender.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportBeenIgnored));
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportOtherIgnored));
             return false;
         }
 
         if (senderUserdata.isIgnoredTeleport(receiver.getName())) {
-            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportIgnored));
+            sender.sendMessage(MessageUtil.component(receiver, ConfigUtil.langConfig.teleportSelfIgnored));
             return false;
         }
 
@@ -97,114 +79,67 @@ public class TeleportCommand {
     @Permission("essentials.tpacancel")
     @CommandDescription("取消向玩家发送的请求")
     public void tpacancel(Player sender, @Argument("player") String receiverName) {
-        if (sender.getName().equalsIgnoreCase(receiverName)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+        if (RequestManager.cancelRequest(receiverName, sender.getName(), TeleportRequest.class)) {
             return;
         }
-
-        RequestManager manager = RequestManager.getInstance();
-        TeleportRequest request = manager.getRequestBySenderName(sender.getName(), TeleportRequest.class);
-
-        if (request == null || request.isExpired() || !request.getReceiver().getName().equalsIgnoreCase(receiverName)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
-            return;
-        }
-
-        manager.cancelRequest(request);
-    }
-
-    @Command(value = "tpaccept")
-    @Permission("essentials.tpaccept")
-    @CommandDescription("接受玩家的传送请求")
-    public void tpaccept(Player player) {
-        handleRequest(player, null, true);
+        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
     }
 
     @Command(value = "tpaccept <player>")
     @Permission("essentials.tpaccept")
     @CommandDescription("接受指定玩家发起的传送请求")
     public void tpacceptFrom(Player player, @Argument("player") Player sender) {
-        handleRequest(player, sender.getName(), true);
-    }
-
-    @Command(value = "tpdeny")
-    @Permission("essentials.tpdeny")
-    @CommandDescription("拒绝玩家的传送请求")
-    public void tpdeny(Player player) {
-        handleRequest(player, null, false);
+        if (!handleRequest(player, sender.getName())) {
+            return;
+        }
+        if (RequestManager.acceptRequest(player.getName(), sender.getName(), TeleportRequest.class)) {
+            return;
+        }
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
     }
 
     @Command(value = "tpdeny <player>")
     @Permission("essentials.tpdeny")
     @CommandDescription("拒绝指定玩家发起的传送请求")
     public void tpdenyFrom(Player player, @Argument("player") Player sender) {
-        handleRequest(player, sender.getName(), false);
+        if (!handleRequest(player, sender.getName())) {
+            return;
+        }
+        if (RequestManager.denyRequest(player.getName(), sender.getName(), TeleportRequest.class)) {
+            return;
+        }
+
+        player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
     }
 
-    // accept 为 true 时接受, false 时拒绝; senderName 为 null 时要求只有一条待处理请求
-    private void handleRequest(Player receiver, @Nullable String senderName, boolean accept) {
-        if (EssentialAPI.getUserdata(receiver).isTeleportRequestSilence()) {
+
+    private boolean handleRequest(Player receiver, String senderName) {
+        Userdata receiverUserdata = EssentialAPI.getUserdata(receiver);
+
+        if (receiverUserdata.isTeleportRequestSilence()) {
             receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSelfSilence));
-            return;
+            return false;
         }
 
-        RequestManager manager = RequestManager.getInstance();
-        List<TeleportRequest> requests = manager.getRequestsByReceiverName(receiver.getName(), TeleportRequest.class);
+        Userdata senderUserdata = EssentialAPI.getUserdata(senderName);
 
-        TeleportRequest target = null;
-
-        if (senderName != null) {
-            for (TeleportRequest request : requests) {
-                if (request.isSender(senderName)) {
-                    target = request;
-                    break;
-                }
-            }
-        } else if (requests.size() > 1) {
-            String holder = String.join(", ", requests.stream().map(request -> request.getSender().getName()).toList());
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestMultiple.replace("%holder%", holder)));
-            return;
-        } else if (requests.size() == 1) {
-            target = requests.get(0);
+        if (senderUserdata.isTeleportRequestSilence()) {
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportOtherSilence));
+            return false;
         }
 
-        if (target == null) {
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportRequestNotFound));
-            return;
+        if (receiverUserdata.isIgnoredTeleport(senderName)) {
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSelfIgnored));
+            return false;
         }
 
-        if (accept) {
-            manager.acceptRequest(target);
-            return;
+        if (senderUserdata.isIgnoredTeleport(receiver.getName())) {
+            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportOtherIgnored));
+            return false;
         }
-
-        manager.denyRequest(target);
+        return true;
     }
 
-    private void cancelIncomingRequests(Player player) {
-        RequestManager manager = RequestManager.getInstance();
-
-        for (TeleportRequest request : manager.getRequestsByReceiverName(player.getName(), TeleportRequest.class)) {
-            manager.cancelRequest(request);
-        }
-    }
-
-    private void cancelRequestBetween(Player player, String otherName) {
-        RequestManager manager = RequestManager.getInstance();
-
-        TeleportRequest outgoing = manager.getRequestBySenderName(player.getName(), TeleportRequest.class);
-
-        if (outgoing != null && outgoing.getReceiver().getName().equalsIgnoreCase(otherName)) {
-            manager.cancelRequest(outgoing);
-        }
-
-        for (TeleportRequest incoming : manager.getRequestsByReceiverName(player.getName(), TeleportRequest.class)) {
-            if (incoming.getSender().getName().equalsIgnoreCase(otherName)) {
-                manager.cancelRequest(incoming);
-                return;
-            }
-        }
-    }
 
     @Command(value = "tpignore <player>")
     @Permission("essentials.tpignore")
@@ -225,7 +160,7 @@ public class TeleportCommand {
         Userdata userdata = EssentialAPI.getUserdata(commandSender);
 
         if (userdata.toggleTeleportRequestIgnore(targetName)) {
-            cancelRequestBetween(commandSender, targetName);
+            RequestManager.clearByName(targetName, commandSender.getName(), TeleportRequest.class);
             commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportIgnored.replace("%player_name%", targetName)));
             return;
         }
@@ -240,12 +175,12 @@ public class TeleportCommand {
         Userdata userdata = EssentialAPI.getUserdata(commandSender);
 
         if (userdata.toggleTeleportRequestSilence()) {
-            cancelIncomingRequests(commandSender);
+            RequestManager.clearByName(commandSender.getName(), TeleportRequest.class);
             commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportSilence));
             return;
         }
 
-        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportNeverSilence));
+        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.teleportCancelSilence));
     }
 
     @Command(value = "tpauto")
@@ -257,7 +192,7 @@ public class TeleportCommand {
             commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.autoAcceptTeleport));
             return;
         }
-        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.neverAutoAcceptTeleport));
+        commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.cancelAutoAcceptTeleport));
     }
     
     @Command(value = "back")
@@ -266,7 +201,7 @@ public class TeleportCommand {
     public void back(Player player) {
         Location lastLocation = EssentialAPI.getUserdata(player).getLastLocation();
 
-        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, lastLocation);
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, lastLocation);
     }
 
     @Command(value = "tphere <player>")

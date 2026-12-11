@@ -17,7 +17,7 @@ import java.util.*;
 public class Userdata {
     public static final MathContext MATH_CONTEXT = MathContext.DECIMAL128;
     
-    private BigDecimal money = TorosamyEssential.economy.getMinAmount();
+    private BigDecimal money = TorosamyEssential.getEconomy().getMinAmount();
 
     //homeName, location
     private final Map<String, Location> homes = new HashMap<>();
@@ -128,7 +128,7 @@ public class Userdata {
         YamlConfiguration config = generateYamlConfiguration();
 
         new ConfigFile(
-                TorosamyEssential.instance,
+                TorosamyEssential.getInstance(),
                 playerName + ".yml",
                 List.of("userdata")
         ).save(config);
@@ -248,13 +248,13 @@ public class Userdata {
     }
 
     public boolean setMoney(final BigDecimal balance) {
-        if (balance.compareTo(TorosamyEssential.economy.getMinAmount()) < 0) {
+        if (balance.compareTo(TorosamyEssential.getEconomy().getMinAmount()) < 0) {
             return false;
         }
         if (balance.signum() < 0) {
             return false;
         }
-        if (balance.compareTo(TorosamyEssential.economy.getMaxAmount()) > 0) {
+        if (balance.compareTo(TorosamyEssential.getEconomy().getMaxAmount()) > 0) {
             return false;
         }
         this.money = balance;

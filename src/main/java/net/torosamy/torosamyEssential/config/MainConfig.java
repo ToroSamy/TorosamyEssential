@@ -31,6 +31,7 @@ public class MainConfig implements IConfigManage {
     public class Teleport implements IConfigManage {
         public Integer teleportWaitSeconds;
         public Integer requestValidDuration;
+        public String teleportWaitBypassPermission;
     }
 
     public Home home = new Home();

@@ -36,7 +36,7 @@ public class RepairCommand {
         }
 
         MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.repair;
-        if (!TorosamyEssential.economy.cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
             return;
         }
 
@@ -63,7 +63,7 @@ public class RepairCommand {
         
         double costAmount = amount * ConfigUtil.mainConfig.repair.economyAmount;
 
-        if (!TorosamyEssential.economy.cost(player, ConfigUtil.mainConfig.repair.economyBypassPermission, ConfigUtil.mainConfig.repair.economyEnable, costAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(player, ConfigUtil.mainConfig.repair.economyBypassPermission, ConfigUtil.mainConfig.repair.economyEnable, costAmount)) {
             return;
         }
 

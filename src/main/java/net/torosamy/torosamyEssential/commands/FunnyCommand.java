@@ -83,7 +83,7 @@ public class FunnyCommand {
                     witch.remove();
                 }
             }
-        }.runTaskLater(TorosamyEssential.instance, WITCH_CLEANUP_TICKS);
+        }.runTaskLater(TorosamyEssential.getInstance(), WITCH_CLEANUP_TICKS);
 
         player.sendMessage(MessageUtil.component(player, ConfigUtil.langConfig.burnHer));
     }
@@ -94,7 +94,7 @@ public class FunnyCommand {
     public void louis(Player player) {
         MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.louis;
 
-        if (!TorosamyEssential.economy.cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
             return;
         }
 
@@ -118,9 +118,9 @@ public class FunnyCommand {
     public void mamba(Player player) {
         TextComponent.Builder reasonBuilder = Component.text();
         for (int i = 0; i < ConfigUtil.langConfig.mambaOut.size(); i++) {
-            reasonBuilder.append(
-                    Component.text(MessageUtil.format(ConfigUtil.langConfig.mambaOut.get(i)))
-            );
+            TextComponent textComponent = Component.text(MessageUtil.placeholders(player, ConfigUtil.langConfig.mambaOut.get(i)));
+
+            reasonBuilder.append(textComponent);
 
             if (i < ConfigUtil.langConfig.mambaOut.size() - 1) {
                 reasonBuilder.append(Component.newline());
@@ -192,7 +192,7 @@ public class FunnyCommand {
         ));
 
         new TimeStopTask(target, seconds, oldLocation)
-                .runTaskTimer(TorosamyEssential.instance, 0L, 1L);
+                .runTaskTimer(TorosamyEssential.getInstance(), 0L, 1L);
 
         if (message) {
             InfoUtil.sendSameMessage(sender, target, ConfigUtil.langConfig.chronoStasisSuccess

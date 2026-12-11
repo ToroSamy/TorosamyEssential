@@ -106,7 +106,7 @@ public class WorthCommand {
     }
 
     private boolean handleAddMoney(Player player, double worth) {
-        EconomyResponse response = TorosamyEssential.economy.depositPlayer(player.getName(), worth);
+        EconomyResponse response = TorosamyEssential.getEconomy().depositPlayer(player.getName(), worth);
 
         Component component = InfoUtil.economyMessage(response.errorMessage, player, worth);
 
@@ -123,7 +123,7 @@ public class WorthCommand {
             return;
         }
 
-        YamlConfiguration yaml = new ConfigFile(TorosamyEssential.instance, "worth.yml").getConfig();
+        YamlConfiguration yaml = new ConfigFile(TorosamyEssential.getInstance(), "worth.yml").getConfig();
 
         for (String materialName : yaml.getKeys(false)) {
             double worth = yaml.getDouble(materialName, -1);

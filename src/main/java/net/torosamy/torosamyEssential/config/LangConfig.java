@@ -11,7 +11,6 @@ public class LangConfig implements IConfigManage {
     public String pageError;
     public String selfError;
     public String playerNotFound;
-    public String teleportRequestNotFound;
     public String homeNotFound;
     public String warpNotFound;
 
@@ -23,7 +22,6 @@ public class LangConfig implements IConfigManage {
     public String balanceTopEmpty;
     public String balanceTopEntry;
 
-    public String economySystemName;
     public String economyMinLimit;
     public String economyMaxLimit;
     public String economyTake;
@@ -77,8 +75,6 @@ public class LangConfig implements IConfigManage {
     public String spawnerItemError;
     public String entityNotSpawnable;
     public String spawnerPlaceDenied;
-    public String autoAcceptTeleport;
-    public String neverAutoAcceptTeleport;
     public String worthNotSet;
     public String economySet;
     public String loadUserdatasMessage;
@@ -99,33 +95,24 @@ public class LangConfig implements IConfigManage {
     public String mambaOutBroadcast;
     public String chronoStasisSuccess;
 
-    public String teleportRequestRepeat;
-    public String teleportRequestMultiple;
-    public String teleportRequestPending;
-    public String teleportRequestReceived;
-    public String teleportTargetUnavailable;
-    public String teleportSenderAccept;
+    public String teleportRequestNotFound;
+
     public String teleportReceiverAccept;
+    public String teleportSenderAccept;
+
     public String teleportReceiverDeny;
     public String teleportSenderDeny;
+
     public String teleportSenderExpired;
     public String teleportReceiverExpired;
+
     public String teleportSenderCancel;
     public String teleportReceiverCancel;
-    public String teleportIgnored;
-    public String teleportCancelIgnored;
-    public String teleportBeenIgnored;
-    public String teleportSilence;
-    public String teleportNeverSilence;
-    public String teleportSenderSilence;
-    public String teleportSelfSilence;
-
 
     public String teleportSenderTpaMessage;
     public String teleportSenderTpaCancelMessage;
     public String teleportSenderTpaCancelHover;
     public String teleportSenderTpaCancelCommand;
-
     public String teleportReceiverTpaMessage;
     public String teleportReceiverTpaTpacceptMessage;
     public String teleportReceiverTpaTpacceptHover;
@@ -133,8 +120,6 @@ public class LangConfig implements IConfigManage {
     public String teleportReceiverTpaTpdenyMessage;
     public String teleportReceiverTpaTpdenyHover;
     public String teleportReceiverTpaTpdenyCommand;
-
-
 
     public String teleportSenderTpahereMessage;
     public String teleportSenderTpahereTpacancelMessage;
@@ -148,6 +133,19 @@ public class LangConfig implements IConfigManage {
     public String teleportReceiverTpahereTpdenyMessage;
     public String teleportReceiverTpahereTpdenyHover;
     public String teleportReceiverTpahereTpdenyCommand;
+
+    public String teleportIgnored;
+    public String teleportCancelIgnored;
+    public String teleportSelfIgnored;
+    public String teleportOtherIgnored;
+
+    public String autoAcceptTeleport;
+    public String cancelAutoAcceptTeleport;
+
+    public String teleportSilence;
+    public String teleportCancelSilence;
+    public String teleportOtherSilence;
+    public String teleportSelfSilence;
 
     public String effectGive;
     public String effectClear;

@@ -1,9 +1,11 @@
 package net.torosamy.torosamyEssential.commands;
 
+import net.torosamy.torosamyCore.request.RequestManager;
 import net.torosamy.torosamyCore.utils.MessageUtil;
 import net.torosamy.torosamyEssential.TorosamyEssential;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.data.Userdata;
+import net.torosamy.torosamyEssential.teleport.TeleportRequest;
 import net.torosamy.torosamyEssential.utils.CommandUtil;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.VanishUtil;
@@ -20,9 +22,10 @@ public class AdminCommand {
     @Permission("essentials.reload")
     @CommandDescription("重载TorosamyEssential配置文件")
     public void reload(CommandSender sender, @Argument("user")@Default("false")boolean user) {
+        RequestManager.clear(TeleportRequest.class);
         ConfigUtil.reloadConfig();
 
-        TorosamyEssential.economy.reloadConfig();
+        TorosamyEssential.getEconomy().reloadConfig();
         if (user) {
             EssentialAPI.loadUsers();
         }
@@ -61,8 +64,8 @@ public class AdminCommand {
 
         Userdata userdata = EssentialAPI.getUserdata(playerName);
 
-        String lastLoginTime = MessageUtil.formatTimestamp(userdata.getLastLoginTime());
-        String lastLogoutTime = MessageUtil.formatTimestamp(userdata.getLastLogoutTime());
+        String lastLoginTime = MessageUtil.pareTimestamp(userdata.getLastLoginTime());
+        String lastLogoutTime = MessageUtil.pareTimestamp(userdata.getLastLogoutTime());
     
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogin.replace("%time%", lastLoginTime)));
         sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.lastLogout.replace("%time%", lastLogoutTime)));

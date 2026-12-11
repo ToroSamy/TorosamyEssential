@@ -36,7 +36,7 @@ public class TorosamyEconomy extends AbstractEconomy {
     
     @Override
     public boolean isEnabled() {
-        return TorosamyEssential.instance.isEnabled();
+        return TorosamyEssential.getInstance().isEnabled();
     }
 
     @Override

@@ -20,7 +20,7 @@ public class PunishCommand {
     public void suicideCommand(Player player) {
         MainConfig.CommandEconomy economy = ConfigUtil.mainConfig.suicide;
 
-        if (!TorosamyEssential.economy.cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
+        if (!TorosamyEssential.getEconomy().cost(player, economy.economyBypassPermission, economy.economyEnable, economy.economyAmount)) {
             return;
         }
 

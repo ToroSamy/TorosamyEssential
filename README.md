@@ -6,7 +6,7 @@
 
 - **经济**：内置 Vault 经济实现（余额、转账、管理员增减、积分排行榜），可配置货币符号与余额上下限；检测到其它经济插件时默认不抢占 Vault 服务
 - **家与传送点**：多家的家（数量按权限分级）、全局传送点、主城点、`/back` 返回，统一使用倒计时传送（移动取消）
-- **玩家传送**：`tpa` / `tpahere` 请求（自动过期、屏蔽、静默、自动同意），支持指定玩家接受 / 拒绝，请求在聊天栏内可点击
+- **玩家传送**：`tpa` / `tpahere` 请求（自动过期、屏蔽、静默、自动同意），同一玩家可同时与多人互发请求，接受 / 拒绝需指定玩家，请求在聊天栏内可点击
 - **物品管理**：给予 / 清空 / 丢弃 / 出售物品，刷怪笼、自定义物品识别，背包满时的处理策略可配置
 - **容器**：末影箱、他人背包、垃圾桶、工作台、铁砧、制图台、砂轮、织布机、锻造台、切石机
 - **状态管理**：游戏模式、飞行、治疗、喂食、药水效果、附魔、修理、装备交换、隐身
@@ -83,8 +83,8 @@
 | --- | --- | --- |
 | `/tpa <玩家>` | 请求传送到对方 | `essentials.tpa` |
 | `/tpahere <玩家>` | 请求对方传送到自己 | `essentials.tpahere` |
-| `/tpaccept [玩家]` | 接受传送请求；有多条时用带参数形式指定 | `essentials.tpaccept` |
-| `/tpdeny [玩家]` | 拒绝传送请求；同上 | `essentials.tpdeny` |
+| `/tpaccept <玩家>` | 接受指定玩家发来的传送请求 | `essentials.tpaccept` |
+| `/tpdeny <玩家>` | 拒绝指定玩家发来的传送请求 | `essentials.tpdeny` |
 | `/tpacancel <玩家>` | 取消自己发出的请求 | `essentials.tpacancel` |
 | `/tpignore <玩家>` | 屏蔽 / 取消屏蔽某玩家的请求 | `essentials.tpignore` |
 | `/tptoggle` | 切换“不接收任何请求” | `essentials.tptoggle` |
@@ -192,6 +192,7 @@ economy:
   take-over: false
 teleport:
   teleport-wait-seconds: 3
+  teleport-wait-bypass-permission: essentials.teleport.cooldown.bypass
   request-valid-duration: 120
 home:
   default-amount: 3
@@ -206,6 +207,7 @@ home:
 | `economy.balance-top-during` | 排行榜缓存时间（秒），期间内重复查询不重算 |
 | `economy.take-over` | 服务器已有其它经济插件时，是否以最高优先级接管 Vault 经济服务；默认 `false`（只告警不注册） |
 | `teleport.teleport-wait-seconds` | 传送倒计时秒数 |
+| `teleport.teleport-wait-bypass-permission` | 拥有该权限的玩家跳过传送倒计时并立即传送 |
 | `teleport.request-valid-duration` | `tpa` 请求的有效期（秒） |
 | `home.default-amount` / `max-amount` | 家的默认数量与最大档位 |
 | `home.amount-permission` | 家的数量档位权限模板，`<amount>` 会被替换成数字 |
@@ -232,7 +234,7 @@ home:
 
 | 占位符 | 说明 |
 | --- | --- |
-| `%player_name%` | 相关玩家名（插件已显式替换，不依赖 PAPI 扩展） |
+| `%player_name%` | 相关玩家名（多数文案由插件显式替换；传送请求文案通过 PlaceholderAPI 解析） |
 | `%amount%` / `%now_amount%` | 本次数量 / 当前余额 |
 | `%item%` / `%home_name%` / `%warp_name%` / `%entity%` | 物品、家名、传送点名、实体名 |
 | `%expired%` / `%seconds%` / `%time%` | 剩余秒数 / 秒数 / 时间 |
@@ -252,7 +254,7 @@ home:
 ## 行为说明
 
 - **经济**：通过 Vault 对外提供；`/eco`、`/pay`、`/sell` 与第三方插件的 Vault 调用读写同一份余额。玩家数据在退出与关服时落盘。
-- **传送**：`tpa`/`tpahere` 每位玩家同时只会有一条对外请求，重新发起会自动取消旧请求并通知双方；对方已向你发过请求时不能再向对方发起。收到的请求超过一条时，用 `/tpaccept <玩家>`、`/tpdeny <玩家>` 指定。
+- **传送**：`tpa`/`tpahere` 每对玩家、每种请求只保留一条，同一玩家可以同时向多个玩家发起；对同一玩家重新发起会覆盖旧请求，双方互发（A→B 与 B→A）也可以同时存在；请求过期后自动取消并通知双方。接受 / 拒绝必须带玩家名（`/tpaccept <玩家>`、`/tpdeny <玩家>`）；`/tpignore` 或开启静默时会清掉相关待处理请求（静默会同时清掉自己发出的请求）。
 - **隐身**：`/v` 对没有 `essentials.invisible.see` 的玩家隐藏自己；拥有 `essentials.invisible.effect` 时额外附加隐身药水。隐身状态会持久化，重进服务器自动恢复。
 - **/ess reload**：默认只重载配置、传送点与收购价；需要重新读取所有玩家数据时执行 `/ess reload true`（会丢弃当前内存中尚未落盘的改动）。
 - 掉落物自动清理、快捷打开潜影盒、`/add-feed`、`/hgive`、`/spawn-drops` 等旧功能已移除。

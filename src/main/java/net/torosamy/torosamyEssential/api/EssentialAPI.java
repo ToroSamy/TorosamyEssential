@@ -9,6 +9,7 @@ import org.bukkit.Bukkit;
 import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import org.bukkit.entity.Player;
+import org.jspecify.annotations.NonNull;
 
 import java.io.File;
 import java.util.*;
@@ -18,7 +19,7 @@ import java.util.logging.Level;
 public class EssentialAPI {
     private static final ConcurrentHashMap<String, Userdata> userdatas = new ConcurrentHashMap<>();
     
-    public static Userdata getUserdata(String playerName) {
+    public static @NonNull Userdata getUserdata(String playerName) {
         Userdata userdata = userdatas.get(playerName);
 
         if (userdata != null) {
@@ -29,7 +30,7 @@ public class EssentialAPI {
         return new Userdata(playerName);
     }
     
-    public static Userdata getUserdata(Player player) {
+    public static @NonNull Userdata getUserdata(Player player) {
         Userdata userdata = userdatas.computeIfAbsent(player.getName(), Userdata::new);
         userdata.markPersistent();
         userdata.update(player);
@@ -57,7 +58,7 @@ public class EssentialAPI {
     }
 
     public static Userdata load(String playerName) {
-        File userdataFolder = new File(TorosamyEssential.instance.getDataFolder(), "userdata");
+        File userdataFolder = new File(TorosamyEssential.getInstance().getDataFolder(), "userdata");
 
         if (!userdataFolder.exists()) {
             userdataFolder.mkdirs();
@@ -83,14 +84,14 @@ public class EssentialAPI {
     }
 
     public static List<ConfigurationSection> getUserdataConfigs() {
-        return TorosamyCoreAPI.getConfigs(TorosamyEssential.instance, List.of("userdata")).values().stream().toList();
+        return TorosamyCoreAPI.getConfigs(TorosamyEssential.getInstance(), List.of("userdata")).values().stream().toList();
     }
 
 
 
     public static void loadUsers() {
         userdatas.clear();
-        for (ConfigurationSection it : TorosamyCoreAPI.getConfigs(TorosamyEssential.instance, List.of("userdata")).values()) {
+        for (ConfigurationSection it : TorosamyCoreAPI.getConfigs(TorosamyEssential.getInstance(), List.of("userdata")).values()) {
             String playerName = it.getString("name", null);
 
             if (playerName == null) {
@@ -113,7 +114,7 @@ public class EssentialAPI {
                 }
                 userdata.save();
             } catch (Exception e) {
-                TorosamyEssential.instance.getLogger().log(Level.WARNING, "保存玩家数据失败: " + playerName, e);
+                TorosamyEssential.getInstance().getLogger().log(Level.WARNING, "保存玩家数据失败: " + playerName, e);
             }
         });
     }
