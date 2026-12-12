@@ -10,8 +10,13 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.bukkit.inventory.ItemStack;
 import org.incendo.cloud.annotations.*;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.context.CommandInput;
 
+import java.util.Arrays;
 import java.util.List;
+import java.util.stream.Collectors;
 
 public class ClearCommand {
     @Command(value = "clear")
@@ -111,5 +116,12 @@ public class ClearCommand {
         }
 
         item.setAmount(item.getAmount() - amount);
+    }
+    @Suggestions("material")
+    public List<String> suggestMaterial(CommandContext<CommandSender> context, CommandInput input) {
+        return Arrays.stream(Material.values())
+                .filter(material -> !material.isLegacy())
+                .map(material -> material.name().toLowerCase())
+                .collect(Collectors.toList());
     }
 }

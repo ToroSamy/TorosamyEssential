@@ -14,6 +14,9 @@ import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 import org.incendo.cloud.annotation.specifier.Greedy;
 import org.incendo.cloud.annotations.*;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.context.CommandInput;
 
 import java.util.List;
 
@@ -143,5 +146,9 @@ public class AdminCommand {
 
         VanishUtil.remove(player);
         player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.vanishDisable));
+    }
+    @Suggestions("userdata")
+    public List<String> suggestOnlinePlayers(CommandContext<CommandSender> context, CommandInput input) {
+        return EssentialAPI.getUserdataNames();
     }
 }
