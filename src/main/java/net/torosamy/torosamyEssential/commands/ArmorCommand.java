@@ -23,7 +23,7 @@ public class ArmorCommand {
     public void getArmor(Player player, @Argument("player") Player target) {
 
         if (target == null || !target.isOnline()) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            player.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

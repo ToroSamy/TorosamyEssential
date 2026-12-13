@@ -34,7 +34,7 @@ public class ClearCommand {
 
     public void clearBag(CommandSender sender, Player player) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -59,12 +59,12 @@ public class ClearCommand {
     @CommandDescription("取走玩家原版物品")
     public void clearItem(CommandSender sender, @Argument("player") Player player, @Argument(value = "item",suggestions = "material") String itemName, @Argument("amount") Integer amount) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
         Material material = Material.getMaterial(itemName.toUpperCase());
@@ -95,7 +95,7 @@ public class ClearCommand {
 
     private void clearHandItem(CommandSender sender, Player player, Integer amount) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -106,7 +106,7 @@ public class ClearCommand {
         }
 
         if (amount < 0 || item.getAmount() < amount) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 

@@ -17,7 +17,7 @@ public class DropCommand {
     @CommandDescription("丢弃玩家指定数量手中物品")
     public void dropItem(CommandSender sender, @Argument("player") Player player, @Argument("amount")@Default("-1") Integer amount) {
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -28,7 +28,7 @@ public class DropCommand {
         }
 
         if (amount == 0 || amount < -1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 

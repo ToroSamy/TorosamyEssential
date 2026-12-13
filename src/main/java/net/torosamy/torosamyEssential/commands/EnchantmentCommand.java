@@ -31,12 +31,12 @@ public class EnchantmentCommand {
         @Argument("custom")@Default("false") Boolean custom) {
         
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         
         if (level < 1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -87,7 +87,7 @@ public class EnchantmentCommand {
             @Argument("custom")@Default("false") Boolean custom) {
 
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

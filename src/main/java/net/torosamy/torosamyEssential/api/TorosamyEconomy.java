@@ -111,14 +111,14 @@ public class TorosamyEconomy extends AbstractEconomy {
     @Override
     public EconomyResponse withdrawPlayer(String playerName, double amount) {
         if (playerName == null) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.playerNotFound());
         }
         if (!Double.isFinite(amount) || amount <= 0) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.amountError);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.invalidAmount());
         }
 
         if (!EssentialAPI.hasUserdata(playerName)) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.playerNotFound());
         }
         if (!has(playerName, amount)) {
             return new EconomyResponse(0, getBalance(playerName), EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.economyMinLimit);
@@ -139,13 +139,13 @@ public class TorosamyEconomy extends AbstractEconomy {
     @Override
     public EconomyResponse depositPlayer(String playerName, double amount) {
         if (playerName == null) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.playerNotFound());
         }
         if (!Double.isFinite(amount) || amount <= 0) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.amountError);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.invalidAmount());
         }
         if (!EssentialAPI.hasUserdata(playerName)) {
-            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.playerNotFound);
+            return new EconomyResponse(0, 0, EconomyResponse.ResponseType.FAILURE, MessageUtil.playerNotFound());
         }
         if (!EssentialAPI.getUserdata(playerName).addMoney(BigDecimal.valueOf(amount))) {
             return new EconomyResponse(0, getBalance(playerName), EconomyResponse.ResponseType.FAILURE, ConfigUtil.langConfig.economyMaxLimit);

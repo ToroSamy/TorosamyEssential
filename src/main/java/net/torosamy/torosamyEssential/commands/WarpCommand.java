@@ -33,7 +33,7 @@ public class WarpCommand {
         String realName = InfoUtil.formatName(warpName);
 
         if (realName == null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidName()));
             return;
         }
 

@@ -148,12 +148,12 @@ public class TeleportCommand {
         String targetName = InfoUtil.formatName(playerName);
 
         if (targetName == null) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.invalidName()));
             return;
         }
 
         if (commandSender.getName().equalsIgnoreCase(targetName)) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
             return;
         }
 
@@ -209,14 +209,14 @@ public class TeleportCommand {
     @CommandDescription("强制玩家传送到这里")
     public void tphere(Player commandSender, @Argument("player") Player receiver) {
         if (commandSender.getName().equals(receiver.getName())) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
             return;
         }
         
         Player player = Bukkit.getPlayer(receiver.getName());
         
         if (player == null || !player.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         

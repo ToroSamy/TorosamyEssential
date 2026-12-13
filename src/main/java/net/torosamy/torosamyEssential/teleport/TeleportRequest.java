@@ -74,13 +74,13 @@ public final class TeleportRequest extends BaseRequest {
 
     @Override
     public void onSendSelf() {
-        sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+        sender.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
     }
 
     @Override
     public void onAccept() {
         if (!sender.isOnline()) {
-            receiver.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            receiver.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

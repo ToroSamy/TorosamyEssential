@@ -7,15 +7,9 @@ import java.util.List;
 public class LangConfig implements IConfigManage {
     public String reloadMessage;
     public String trashTitle;
-    public String invalidName;
-    public String pageError;
-    public String selfError;
-    public String playerNotFound;
     public String homeNotFound;
     public String warpNotFound;
 
-    public String amountError;
-    
     public List<String> balanceTopHeader;
     public List<String> balanceTopFooter;
     public String balanceTopUpdating;

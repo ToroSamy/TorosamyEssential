@@ -23,7 +23,7 @@ public class FeedCommand {
     @CommandDescription("为玩家增加饥饿度")
     public void feedAdd(CommandSender commandSender, @Argument("player") Player target, @Argument("food")@Default("20") Integer food, @Argument("saturation")@Default("20") float saturation) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -39,7 +39,7 @@ public class FeedCommand {
 
     private void feed(CommandSender costPlayer, Player target, Integer food, float saturation) {
         if (!target.isOnline()) {
-            costPlayer.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            costPlayer.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

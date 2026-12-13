@@ -47,7 +47,7 @@ public class FunnyCommand {
     @CommandDescription("丢肥皂")
     public void dropSoap(CommandSender sender, @Argument("drop") Player dropPlayer, @Argument("target") Player target, @Argument("distance")@Default("1") Integer distance) {
         if (distance < 1 || distance > MAX_SOAP_DISTANCE) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -157,12 +157,12 @@ public class FunnyCommand {
     @CommandDescription("时停一名玩家")
     public void timeStop(CommandSender sender, @Argument("player") Player target, @Argument("seconds") Integer seconds, @Argument("message")@Default("true") boolean message) {
         if (!target.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
         if (seconds < 1 || seconds > MAX_TIME_STOP_SECONDS) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
         Location oldLocation = target.getLocation();
@@ -207,12 +207,12 @@ public class FunnyCommand {
     @CommandDescription("与指定玩家交换位置")
     public void consoleSpaceExchange(CommandSender sender, @Argument("user") Player user, @Argument("target") Player target) {
         if (user.getName().equals(target.getName())) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
             return;
         }
 
         if (!user.isOnline() || !target.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -230,12 +230,12 @@ public class FunnyCommand {
     @CommandDescription("使玩家向前闪现一段距离")
     public void blinkOther(CommandSender sender, @Argument("player") Player target, @Argument("distance") Integer distance) {
         if (!target.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
         if (distance <= 0 || distance > MAX_BLINK_DISTANCE) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 

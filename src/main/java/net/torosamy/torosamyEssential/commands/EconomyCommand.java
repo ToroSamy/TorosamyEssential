@@ -36,7 +36,7 @@ public class EconomyCommand {
     @CommandDescription("进行经济排行")
     public void baltopPage(CommandSender sender, @Argument("page") Integer pageNumber) {
         if (pageNumber < 1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidPage()));
             return;
         }
 
@@ -79,7 +79,7 @@ public class EconomyCommand {
         int totalPage = TorosamyCoreAPI.getTotalPage(topList.size(), 8);
         
         if (pageNumber < 1 || pageNumber > totalPage || startIndex == -1 || endIndex == -1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.pageError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidPage()));
             return;
         }
         
@@ -123,7 +123,7 @@ public class EconomyCommand {
     @CommandDescription("查看玩家的经济")
     public void balEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName) {
         if (!EssentialAPI.hasUserdata(playerName)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -136,13 +136,13 @@ public class EconomyCommand {
     @CommandDescription("设置玩家经济")
     public void setEconomy(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
         if (!EssentialAPI.hasUserdata(playerName)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
         Userdata userdata = EssentialAPI.getUserdata(playerName);
         if (!userdata.setMoney(BigDecimal.valueOf(amount))) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -202,7 +202,7 @@ public class EconomyCommand {
     @CommandDescription("支付玩家一定经济")
     public void payEconomy(Player player, @Argument(value = "player", suggestions = "userdata") String playerName, @Argument("amount") double amount) {
         if (player.getName().equals(playerName)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.selfError));
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidTarget()));
             return;
         }
 
@@ -216,7 +216,7 @@ public class EconomyCommand {
         }
         
         if (!economy.hasAccount(playerName)) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            player.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

@@ -28,7 +28,7 @@ public class GiveItemCommand {
     @CommandDescription("给玩家指定数量的手上物品")
     public void giveItemOther(CommandSender sender, @Argument("player")Player player, @Argument("amount")Integer amount, @Argument("message")@Default("true") Boolean message) {
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -49,7 +49,7 @@ public class GiveItemCommand {
     @CommandDescription("在玩家地上生成指定物品")
     public void giveItemSelf(CommandSender sender, @Argument(value = "item",suggestions = "material")String item, @Argument("player")Player player, @Argument("amount")@Default("1") Integer amount) {
         if (amount < 1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -71,7 +71,7 @@ public class GiveItemCommand {
     @CommandDescription("给予玩家指定刷怪笼")
     public void giveSpawner(CommandSender sender, @Argument("player") Player player, @Argument(value = "entity",suggestions = "entity") String typeName, @Argument("amount")@Default("1") Integer amount, @Argument("message")@Default("true") Boolean message) {
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
         
@@ -113,7 +113,7 @@ public class GiveItemCommand {
         }
 
         if (amount <= 0) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
         
@@ -125,7 +125,7 @@ public class GiveItemCommand {
     
     private void giveItem(CommandSender sender, Player player, ItemStack itemToGive, boolean successMessage) {
         if (!player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

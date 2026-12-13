@@ -23,7 +23,7 @@ public class HealCommand {
     @CommandDescription("为玩家恢复生命值、饥饿度并清除药水效果")
     public void healOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

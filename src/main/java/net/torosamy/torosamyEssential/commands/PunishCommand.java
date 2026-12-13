@@ -37,12 +37,12 @@ public class PunishCommand {
     @CommandDescription("点燃目标玩家指定秒数")
     public void burnPlayerWithTime(CommandSender commandSender, @Argument("player") Player target, @Argument("seconds") int seconds) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         
         if (seconds <= 0) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -65,7 +65,7 @@ public class PunishCommand {
     @CommandDescription("在目标玩家身上召唤闪电")
     public void strikeOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -90,7 +90,7 @@ public class PunishCommand {
         @Argument("break")@Default("false") boolean breakBlock,
         @Argument("particle")@Default("true") boolean particle) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         Location location = target.getLocation();
@@ -118,7 +118,7 @@ public class PunishCommand {
     @CommandDescription("在目标玩家位置生成并引爆25个从天而降的TNT")
     public void nukeOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         Location center = target.getLocation();

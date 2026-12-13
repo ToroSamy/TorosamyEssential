@@ -117,7 +117,7 @@ public class HomeCommand {
         String realName = InfoUtil.formatName(homeName);
 
         if (realName == null) {
-            player.sendMessage(MessageUtil.component(ConfigUtil.langConfig.invalidName));
+            player.sendMessage(MessageUtil.component(MessageUtil.invalidName()));
             return;
         }
         Userdata userdata = EssentialAPI.getUserdata(player);

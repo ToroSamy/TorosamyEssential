@@ -21,7 +21,7 @@ public class FlyCommand {
     @CommandDescription("切换目标玩家的飞行模式")
     public void flyOther(CommandSender commandSender, @Argument("player") Player target) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -40,7 +40,7 @@ public class FlyCommand {
     @CommandDescription("开启玩家的飞行模式")
     public void flyOn(CommandSender commandSender, @Argument("player") Player target, @Argument("message")@Default("true") Boolean message) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -60,7 +60,7 @@ public class FlyCommand {
     @CommandDescription("关闭玩家的飞行模式")
     public void flyOff(CommandSender commandSender, @Argument("player") Player target, @Argument("message")@Default("true") Boolean message) {
         if (!target.isOnline()) {
-            commandSender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

@@ -61,7 +61,7 @@ public class AdminCommand {
     @CommandDescription("查看玩家信息")
     public void seen(CommandSender sender, @Argument(value = "player", suggestions = "userdata") String playerName) {
         if (!EssentialAPI.hasUserdata(playerName)) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
@@ -106,7 +106,7 @@ public class AdminCommand {
         List<Userdata> users = EssentialAPI.getUserdatasByIp(ip);
 
         if (users.isEmpty()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 

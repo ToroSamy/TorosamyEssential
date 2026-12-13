@@ -31,7 +31,7 @@ public class PotionEffectCommand {
         @Argument("message")@Default("true") Boolean message) {
         
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
         
@@ -44,7 +44,7 @@ public class PotionEffectCommand {
         }
         
         if (level < 1) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.amountError));
+            sender.sendMessage(MessageUtil.component(MessageUtil.invalidAmount()));
             return;
         }
 
@@ -73,7 +73,7 @@ public class PotionEffectCommand {
             @Argument("message")@Default("true") Boolean message) {
 
         if (player == null || !player.isOnline()) {
-            sender.sendMessage(MessageUtil.component(ConfigUtil.langConfig.playerNotFound));
+            sender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
         }
 
