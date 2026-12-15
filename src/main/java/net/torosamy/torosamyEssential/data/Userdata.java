@@ -57,7 +57,7 @@ public class Userdata {
     public Userdata(ConfigurationSection config, String playerName) {
         this.playerName = playerName;
         this.persistent = true;
-        this.money = BigDecimal.valueOf(config.getDouble("money", ConfigUtil.mainConfig.economy.minAmount));
+        this.money = parseMoney(config);
         teleportIgnoreList.addAll(config.getStringList("teleport-ignored"));
         teleportRequestSilence = config.getBoolean("teleport-silence", false);
         lastLocation = TorosamyCoreAPI.getLocation(config.getConfigurationSection("last-location"));
@@ -90,6 +90,21 @@ public class Userdata {
         }
     }
 
+    // 兼容旧版本以字符串形式写出的余额(如 '1648102.5')
+    public static BigDecimal parseMoney(ConfigurationSection config) {
+        Object raw = config.get("money");
+        if (raw instanceof Number number) {
+            return new BigDecimal(number.toString());
+        }
+        if (raw instanceof String text && !text.isBlank()) {
+            try {
+                return new BigDecimal(text.trim());
+            } catch (NumberFormatException ignored) {
+            }
+        }
+        return TorosamyEssential.getEconomy().getMinAmount();
+    }
+
     public YamlConfiguration generateYamlConfiguration() {
         YamlConfiguration config = new YamlConfiguration();
 
@@ -104,7 +119,7 @@ public class Userdata {
         config.set("auto-accept-teleport", autoAcceptTeleport);
         config.set("invisible", invisible);
         config.set("name", playerName);
-        config.set("money", money.toPlainString());
+        config.set("money", money.doubleValue());
         config.set("teleport-ignored", teleportIgnoreList);
         config.set("teleport-silence", teleportRequestSilence);
         config.set("tp-login", tpLogin);

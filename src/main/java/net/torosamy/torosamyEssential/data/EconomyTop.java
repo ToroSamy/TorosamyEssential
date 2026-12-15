@@ -1,7 +1,6 @@
 package net.torosamy.torosamyEssential.data;
 
 import net.torosamy.torosamyEssential.api.EssentialAPI;
-import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import org.bukkit.configuration.ConfigurationSection;
 
 import java.util.*;
@@ -41,7 +40,7 @@ public class EconomyTop {
                 continue;
             }
 
-            double money = config.getDouble("money", ConfigUtil.mainConfig.economy.minAmount);
+            double money = Userdata.parseMoney(config).doubleValue();
             tempList.add(new EconomyTop(name, money));
             sum += money;
         }
