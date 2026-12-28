@@ -15,13 +15,13 @@ public class HealCommand {
     @Permission("essentials.heal")
     @CommandDescription("为自己恢复生命值、饥饿度并清除药水效果")
     public void healSelf(Player player) {
-        healOther(player, player);
+        healOther(player, player, true);
     }
     
-    @Command(value = "heal <player>")
+    @Command(value = "heal <player> [messaged]")
     @Permission("essentials.heal.other")
     @CommandDescription("为玩家恢复生命值、饥饿度并清除药水效果")
-    public void healOther(CommandSender commandSender, @Argument("player") Player target) {
+    public void healOther(CommandSender commandSender, @Argument("player") Player target, @Argument("messaged")@Default("true")Boolean messaged) {
         if (!target.isOnline()) {
             commandSender.sendMessage(MessageUtil.component(MessageUtil.playerNotFound()));
             return;
@@ -42,6 +42,8 @@ public class HealCommand {
             target.removePotionEffect(effect.getType());
         }
 
-        InfoUtil.sendSameMessage(commandSender, target, ConfigUtil.langConfig.healSuccess.replace("%player_name%", target.getName()));
+        if (messaged) {
+            InfoUtil.sendSameMessage(commandSender, target, ConfigUtil.langConfig.healSuccess.replace("%player_name%", target.getName()));
+        }
     }
 }

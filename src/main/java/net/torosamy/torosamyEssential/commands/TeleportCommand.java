@@ -10,9 +10,17 @@ import net.torosamy.torosamyEssential.utils.ConfigUtil;
 import net.torosamy.torosamyEssential.utils.InfoUtil;
 import org.bukkit.Bukkit;
 import org.bukkit.Location;
+import org.bukkit.World;
+import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
+import org.bukkit.inventory.EquipmentSlot;
 import org.incendo.cloud.annotations.*;
-import org.jspecify.annotations.Nullable;
+import org.incendo.cloud.annotations.parser.Parser;
+import org.incendo.cloud.annotations.suggestion.Suggestions;
+import org.incendo.cloud.context.CommandContext;
+import org.incendo.cloud.context.CommandInput;
+
+import java.util.List;
 
 public class TeleportCommand {
     @Command(value = "tpa <player>")
@@ -221,5 +229,31 @@ public class TeleportCommand {
         }
         
         player.teleport(commandSender.getLocation());
+    }
+    @Command(value = "tppos <player> <x> <y> <z> [world] [pitch] [yaw]")
+    @Permission("essentials.tppos")
+    @CommandDescription("强制玩家传送到指定位置")
+    public void tppos(CommandSender commandSender,
+                      @Argument("player") Player player,
+                      @Argument("x") float x,
+                      @Argument("y") float y,
+                      @Argument("z") float z,
+                      @Argument("pitch") Float pitch,
+                      @Argument("yaw") Float yaw,
+                      @Argument(value = "world",suggestions = "world") World world) {
+
+        Location location = new Location(
+                (world != null) ? world : player.getWorld(),
+                x, y, z,
+                (yaw != null) ? yaw : player.getLocation().getYaw(),
+                (pitch != null) ? pitch : player.getLocation().getPitch()
+        );
+
+        TeleportTask.startTask(ConfigUtil.mainConfig.teleport.teleportWaitSeconds, player, ConfigUtil.mainConfig.teleport.teleportWaitBypassPermission, location);
+    }
+
+    @Suggestions("world")
+    public List<String> suggestionWorld(CommandContext<CommandSender> context, CommandInput input) {
+        return Bukkit.getWorlds().stream().map(World::getName).toList();
     }
 }
