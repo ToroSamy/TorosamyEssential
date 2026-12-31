@@ -27,6 +27,16 @@ public class MainConfig implements IConfigManage {
         public double economyAmount;
     }
 
+    public Bungee bungee = new Bungee();
+    public class Bungee implements IConfigManage {
+        public Boolean enabled;
+        public String eventName;
+        public String host = "127.0.0.1";
+        public Integer port = 25566;
+        public String token = "";
+        public Integer reconnectInterval = 3000;
+    }
+
     public Teleport teleport = new Teleport();
     public class Teleport implements IConfigManage {
         public Integer teleportWaitSeconds;

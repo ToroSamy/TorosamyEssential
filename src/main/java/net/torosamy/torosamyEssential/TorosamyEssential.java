@@ -4,8 +4,10 @@ import net.milkbowl.vault.economy.Economy;
 import net.torosamy.torosamyCore.TorosamyCore;
 import net.torosamy.torosamyCore.request.RequestManager;
 import net.torosamy.torosamyCore.utils.MessageUtil;
+import net.torosamy.torosamyEssential.bridge.BridgeClient;
 import net.torosamy.torosamyEssential.api.EssentialAPI;
 import net.torosamy.torosamyEssential.api.TorosamyEconomy;
+import net.torosamy.torosamyEssential.bridge.BridgeChannel;
 import net.torosamy.torosamyEssential.data.Userdata;
 import net.torosamy.torosamyEssential.teleport.TeleportRequest;
 import net.torosamy.torosamyEssential.utils.ConfigUtil;
@@ -38,7 +40,12 @@ public final class TorosamyEssential extends JavaPlugin {
         ListenerUtil.registerListener();
 
         EssentialAPI.loadUsers();
-        
+
+        BridgeClient.getInstance().addListener(BridgeChannel.instance);
+        if (ConfigUtil.mainConfig.bungee.enabled) {
+            BridgeClient.getInstance().start();
+        }
+
         Bukkit.getConsoleSender().sendMessage(MessageUtil.component("&b[服务器娘]&a插件 &eTorosamyEssential &a成功开启喵~"));
 
     }
@@ -64,6 +71,8 @@ public final class TorosamyEssential extends JavaPlugin {
 
     @Override
     public void onDisable() {
+        BridgeClient.getInstance().stop();
+        BridgeClient.getInstance().removeListener(BridgeChannel.instance);
         RequestManager.clear(TeleportRequest.class);
         // 正常关服时玩家早已在 PlayerQuitEvent 里保存过一次, 这里的循环主要服务于
         // /reload 这类"玩家仍在线、不会触发退出事件"的关闭方式, 因此刻意保留两条保存路径
