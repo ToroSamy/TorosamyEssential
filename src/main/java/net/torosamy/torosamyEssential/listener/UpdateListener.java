@@ -77,15 +77,19 @@ public class UpdateListener implements Listener {
             return;
         }
         
-        if (!ConfigUtil.mainConfig.tpLogin.enable) {
-            return;
-        }
-        
-        if (!userdata.isTpLogin()) {
+        if (!ConfigUtil.mainConfig.anchorLogin.enable) {
             return;
         }
 
-        Location location = ConfigUtil.mainConfig.tpLogin.location;
+        if (ConfigUtil.mainConfig.anchorLogin.ignoredPlayers.contains(player.getName())) {
+            return;
+        }
+        
+        if (!userdata.isAnchorLogin()) {
+            return;
+        }
+
+        Location location = ConfigUtil.mainConfig.anchorLogin.location;
 
         if (location != null && location.getWorld() != null) {
             player.teleport(location);

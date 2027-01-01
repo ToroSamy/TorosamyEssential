@@ -51,13 +51,14 @@ public class MainConfig implements IConfigManage {
         public String amountPermission;
     }
 
-    public TpLoginOption tpLogin = new TpLoginOption();
-    public TpLoginOption respawnPoint = new TpLoginOption();
+    public TpLoginOption anchorLogin = new TpLoginOption();
+    public TpLoginOption anchorRespawn = new TpLoginOption();
     public class TpLoginOption implements IConfigManage {
         public boolean enable;
         public boolean defaultEnable;
         @Nullable
         public Location location;
+        public List<String> ignoredPlayers;
     }
     @Nullable
     public Location spawn;

@@ -29,15 +29,25 @@ public class DeathListener implements Listener {
 
     @EventHandler
     public void onPlayerRespawn(PlayerRespawnEvent event) {
+        if (!ConfigUtil.mainConfig.anchorRespawn.enable) {
+            return;
+        }
+
         Player player = event.getPlayer();
 
         Userdata userdata = EssentialAPI.getUserdata(player);
-        
-        if (ConfigUtil.mainConfig.respawnPoint.enable && userdata.isRespawnPoint()) {
-            Location location = ConfigUtil.mainConfig.respawnPoint.location;
-            if (location != null && location.getWorld() != null) {
-                event.setRespawnLocation(location);
-            }
+
+        if (!userdata.isAnchorRespawn()) {
+            return;
+        }
+
+        if (ConfigUtil.mainConfig.anchorRespawn.ignoredPlayers.contains(player.getName())) {
+            return;
+        }
+
+        Location location = ConfigUtil.mainConfig.anchorRespawn.location;
+        if (location != null && location.getWorld() != null) {
+            event.setRespawnLocation(location);
         }
     }
 }

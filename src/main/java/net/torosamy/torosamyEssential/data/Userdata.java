@@ -40,9 +40,9 @@ public class Userdata {
     
     private boolean autoAcceptTeleport = false;
     
-    private boolean tpLogin = true;
+    private boolean anchorLogin = true;
     
-    private boolean respawnPoint = true;
+    private boolean anchorRespawn = true;
 
     private boolean persistent = false;
     
@@ -67,8 +67,8 @@ public class Userdata {
         lastLoginTime = config.getLong("last-login-time", System.currentTimeMillis());
         lastLogoutTime = config.getLong("last-logout-time", System.currentTimeMillis());
         ip.addAll(config.getStringList("ip"));
-        respawnPoint = config.getBoolean("respawn-point", true);
-        tpLogin = config.getBoolean("tp-login", true);
+        anchorRespawn = config.getBoolean("anchor.respawn", true);
+        anchorLogin = config.getBoolean("anchor.login", true);
 
         ConfigurationSection homesSection = config.getConfigurationSection("homes");
         if (homesSection == null) {
@@ -122,8 +122,8 @@ public class Userdata {
         config.set("money", money.doubleValue());
         config.set("teleport-ignored", teleportIgnoreList);
         config.set("teleport-silence", teleportRequestSilence);
-        config.set("tp-login", tpLogin);
-        config.set("respawn-point", respawnPoint);
+        config.set("anchor.respawn", anchorRespawn);
+        config.set("anchor.login", anchorLogin);
         config.set("ip", ip.stream().toList());
 
 
@@ -162,12 +162,12 @@ public class Userdata {
             this.teleportRequestSilence = false;
         }
         
-        if (!player.hasPermission("essentials.tplogin")) {
-            this.tpLogin = ConfigUtil.mainConfig.tpLogin.defaultEnable;
+        if (!player.hasPermission("essentials.anchor.login")) {
+            this.anchorLogin = ConfigUtil.mainConfig.anchorLogin.defaultEnable;
         }
         
-        if (!player.hasPermission("essentials.respawn.point")) {
-            this.respawnPoint = ConfigUtil.mainConfig.respawnPoint.defaultEnable;
+        if (!player.hasPermission("essentials.anchor.respawn")) {
+            this.anchorRespawn = ConfigUtil.mainConfig.anchorRespawn.defaultEnable;
         }
     }
     
@@ -281,13 +281,13 @@ public class Userdata {
         return teleportRequestSilence;
     }
 
-    public boolean isRespawnPoint() {
-        return respawnPoint;
+    public boolean isAnchorRespawn() {
+        return anchorRespawn;
     }
 
-    public boolean toggleRespawnPoint() {
-        respawnPoint = !respawnPoint;
-        return respawnPoint;
+    public boolean toggleAnchorRespawn() {
+        anchorRespawn = !anchorRespawn;
+        return anchorRespawn;
     }
     
     public boolean isTeleportRequestSilence() {
@@ -340,13 +340,13 @@ public class Userdata {
         return autoAcceptTeleport;
     }
 
-    public boolean toggleTpLogin() {
-        tpLogin = !tpLogin;
-        return tpLogin;
+    public boolean toggleAnchorLogin() {
+        anchorLogin = !anchorLogin;
+        return anchorLogin;
     }
     
-    public boolean isTpLogin() {
-        return tpLogin;
+    public boolean isAnchorLogin() {
+        return anchorLogin;
     }
 
     public Long getLastLoginTime() {
